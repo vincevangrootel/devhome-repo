@@ -1,7 +1,6 @@
 ---
 name: receiving-code-review
 description: Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation
-source: https://github.com/obra/superpowers/tree/22f0b463 (superpowers 7.0.2, MIT, Jesse Vincent)
 ---
 
 # Code Review Reception

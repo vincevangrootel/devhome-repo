@@ -11,13 +11,16 @@ Skills in the home repo's `.claude/skills/` load only in sessions started in the
 1. Shared skills are packaged as a Claude Code plugin `home`, from a marketplace `home` in this repo (`plugins/home/`; `.claude/skills` links to each skill). The plugin root is a subfolder so it never picks up this repo's own settings or MCP config. It is installed once per machine, from the local clone.
 2. Repos do not copy shared skills. A repo keeps its own `.claude/skills/` only for skills written or changed for that repo.
 3. Per-repo variation lives in `docs/agents/`: `issue-tracker.md`, `triage-labels.md`, `domain.md`, `verify.md`, `repo.md`. `/home:setup-repo` writes them; `scripts/repo-check.sh` checks them.
-4. Third-party skills (Matt's and others) stay installed as their own plugins, not copied in.
+4. A starter set of third-party skills (from superpowers, Matt Pocock's skills, pstack) is bundled inside the `home` plugin, so a new setup can work from the first session. They are not pinned: `scripts/update-skills.sh` fetches the latest of exactly those skills, shows the change and its risky lines, and applies it only on the owner's yes. `plugins/home/skills.sources.json` lists them and records the last fetch. The full sets are installed as their own plugins; then that set's starter copies are removed.
 
 ## Consequences
 
 - A skill change is one commit here; `claude plugin update home@home` is the release.
 - Each machine installs the plugin once. `repo-check` reports a missing or stale install.
 - Outside the home repo the skills are namespaced (`/home:setup-repo`).
+- Upstream skills are never modified or renamed.
+- Plugin skills are namespaced, so the full sets never collide (`pstack:tdd`, `mattpocock-skills:tdd`); where two do the same job, the owner's pick is written in `AGENTS.md`.
+- A starter copy left next to its installed full plugin loads twice; `repo-check` reports it as `DUPLICATE home/<skill>`.
 
 ## Alternatives rejected
 

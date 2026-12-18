@@ -2,7 +2,6 @@
 name: principle-boundary-discipline
 description: "Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
 disable-model-invocation: true
-source: https://github.com/cursor/plugins/tree/4d5593ed/pstack (pstack 0.15.49, MIT, Lauren Tan)
 ---
 
 # Boundary Discipline

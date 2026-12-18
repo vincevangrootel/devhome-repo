@@ -2,12 +2,9 @@
 name: principle-type-system-discipline
 description: "Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
 disable-model-invocation: true
-source: https://github.com/cursor/plugins/tree/4d5593ed/pstack (pstack 0.15.49, MIT, Lauren Tan)
 ---
 
 # Type System Discipline
-
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
 
 Make the compiler reject impossible states, mismatched primitives, and unhandled variants.
 

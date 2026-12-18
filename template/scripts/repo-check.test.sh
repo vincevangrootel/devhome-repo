@@ -17,19 +17,25 @@ printf -- '- bare: "%s/bare"\n- good: "%s/good"\n- example: "%s/<name>"\n' "$t/r
 # bare: a clone with nothing set up. good: fully set up.
 git init -q "$t/repos/bare"; git init -q "$t/repos/good"
 mkdir -p "$t/repos/good/docs/agents" "$t/home/wiki/good"
-for f in issue-tracker domain verify repo; do : > "$t/repos/good/docs/agents/$f.md"; done
+for f in issue-tracker triage-labels domain verify; do : > "$t/repos/good/docs/agents/$f.md"; done
+printf '| Merge | owner |\n' > "$t/repos/good/docs/agents/repo.md"
+# A fake gh: lists $FAKE_LABELS, or fails like gh offline when it is unset.
+mkdir "$t/bin"
+# shellcheck disable=SC2016 # literal backticks or $, nothing to expand
+printf '#!/bin/sh\n[ -n "$FAKE_LABELS" ] || exit 1\nprintf "%%s\\n" $FAKE_LABELS\n' > "$t/bin/gh"
+chmod +x "$t/bin/gh"
 printf 'see docs/agents/\nDecisions: home wiki/good/\n' > "$t/repos/good/AGENTS.md"
 printf '.worktrees/\n' >> "$t/repos/good/.git/info/exclude"
 : > "$t/home/wiki/good/index.md"; : > "$t/home/wiki/good/decisions.md"
 
-run() { HOME_REPO="$t/home" REPOS="$t/repos" PLUGINS_JSON="$t/plugins.json" sh "$here/repo-check.sh" || true; }
+run() { PATH="$t/bin:$PATH" HOME_REPO="$t/home" REPOS="$t/repos" PLUGINS_JSON="$t/plugins.json" sh "$here/repo-check.sh" || true; }
 check() { printf '%s\n' "$out" | grep -q "$1" || { echo "FAIL: expected '$1' in:"; echo "$out"; exit 1; }; }
 none()  { ! printf '%s\n' "$out" | grep -q "$1" || { echo "FAIL: did not expect '$1' in:"; echo "$out"; exit 1; }; }
 
 out=$(run)
 check 'NO-AGENTS bare'; check 'NO-CONFIG bare: docs/agents/repo.md'; check 'NO-EXCLUDE bare'
 check 'NO-WIKI bare: no wiki/bare/index.md'; check 'NO-WIKI bare: no wiki/bare/decisions.md'
-none ' good'; none '<name>'; none 'NO-LINK'; none 'INSTALL'; check '== 8 findings'
+none ' good'; none '<name>'; none 'NO-LINK'; none 'INSTALL'; check '== 9 findings'
 
 # A missing clone, a missing pointer, a wiki pointer.
 printf -- '- gone: "%s/gone"\n' "$t/repos" >> "$t/home/AGENTS.md"; out=$(run); check 'NO-CLONE gone'
@@ -41,6 +47,13 @@ printf 'see docs/agents/\nDecisions: home wiki/good/\n' > "$t/repos/good/AGENTS.
 mkdir -p "$t/repos/good/.claude/skills/s1"; : > "$t/repos/good/.claude/skills/s1/SKILL.md"
 out=$(run); check 'DUPLICATE good/s1'
 printf 'Own copy: s1, changed for this repo\n' >> "$t/repos/good/AGENTS.md"; out=$(run); none 'DUPLICATE good/s1'
+
+# A starter skill whose full set is installed as a plugin is a duplicate; only for the installed set.
+printf '{"sets":[{"plugin":"fullset","skills":["s1"]},{"plugin":"other","skills":["s1"]}]}\n' > "$t/home/plugins/home/skills.sources.json"
+out=$(run); none 'DUPLICATE home/s1'
+printf '{"plugins":{"home@home":[{"version":"1.0.0"}],"fullset@market":[{"version":"2"}]}}\n' > "$t/plugins.json"
+out=$(run); check 'DUPLICATE home/s1: the fullset plugin is installed'; none 'the other plugin'
+printf '{"plugins":{"home@home":[{"version":"1.0.0"}]}}\n' > "$t/plugins.json"; rm "$t/home/plugins/home/skills.sources.json"
 
 # CI: code without a pull_request workflow, unless excepted.
 g "$t/repos/good" commit -q --allow-empty -m init
@@ -54,6 +67,19 @@ printf '| Production | https://x.example |\n' > "$t/repos/good/docs/agents/repo.
 printf '| Production | https://x.example |\n| Staging | none |\n' > "$t/repos/good/docs/agents/repo.md"; out=$(run); check 'NO-STAGING good'
 printf '| Production | https://x.example |\n| Staging | not needed: tested locally |\n' > "$t/repos/good/docs/agents/repo.md"; out=$(run); none 'NO-STAGING good'
 printf '| Production | none |\n' > "$t/repos/good/docs/agents/repo.md"; out=$(run); none 'NO-STAGING good'
+
+# Who merges must be written down.
+printf '| Production | none |\n' > "$t/repos/good/docs/agents/repo.md"; out=$(run); check 'NO-MERGE good'
+printf '| Merge | owner |\n' > "$t/repos/good/docs/agents/repo.md"; out=$(run); none 'NO-MERGE good'
+
+# Labels: skipped offline; with gh, the repo's own label names from triage-labels.md, else the five defaults.
+out=$(run); none 'NO-LABEL'
+out=$(FAKE_LABELS="needs-triage needs-info ready-for-agent ready-for-human" run); check 'NO-LABEL good: GitHub label wontfix missing'
+out=$(FAKE_LABELS="needs-triage needs-info ready-for-agent ready-for-human wontfix" run); none 'NO-LABEL good'
+# shellcheck disable=SC2016 # literal backticks or $, nothing to expand
+printf '| `wontfix` | `not-doing` | Will not be actioned |\n' > "$t/repos/good/docs/agents/triage-labels.md"
+out=$(FAKE_LABELS="wontfix" run); check 'NO-LABEL good: GitHub label not-doing missing'
+: > "$t/repos/good/docs/agents/triage-labels.md"
 
 # Plugin link and install state.
 rm "$t/home/.claude/skills/s1"; out=$(run); check 'NO-LINK home/s1'

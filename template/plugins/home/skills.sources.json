@@ -1,0 +1,69 @@
+{
+  "about": "Where the third-party starter skills in skills/ come from. Each set lists the skills bundled from it; the full sets come as their own plugins. A record of the last fetch, not a pin: scripts/update-skills.sh fetches the latest of exactly these skills, shows the change, and rewrites this file only after the user approves.",
+  "sets": [
+    {
+      "set": "superpowers",
+      "author": "Jesse Vincent",
+      "repo": "https://github.com/obra/superpowers.git",
+      "branch": "main",
+      "paths": [
+        "skills"
+      ],
+      "license_file": "LICENSE",
+      "skills": [
+        "verification-before-completion",
+        "receiving-code-review",
+        "systematic-debugging",
+        "brainstorming",
+        "writing-plans"
+      ],
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "fetched": "2026-12-18",
+      "plugin": "superpowers"
+    },
+    {
+      "set": "mattpocock-skills",
+      "author": "Matt Pocock",
+      "repo": "https://github.com/mattpocock/skills.git",
+      "branch": "main",
+      "paths": [
+        "skills/engineering",
+        "skills/productivity",
+        "skills/misc"
+      ],
+      "license_file": "LICENSE",
+      "skills": [
+        "tdd",
+        "setup-matt-pocock-skills",
+        "triage",
+        "grill-with-docs",
+        "domain-modeling",
+        "grilling",
+        "codebase-design"
+      ],
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
+      "fetched": "2026-12-18",
+      "plugin": "mattpocock-skills"
+    },
+    {
+      "set": "pstack",
+      "author": "Lauren Tan (poteto)",
+      "repo": "https://github.com/cursor/plugins.git",
+      "branch": "main",
+      "paths": [
+        "pstack/skills"
+      ],
+      "license_file": "pstack/LICENSE",
+      "skills": [
+        "principle-boundary-discipline",
+        "principle-make-operations-idempotent",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "typescript-best-practices"
+      ],
+      "commit": "6ddd43568b1b1629fa4a51a7e834324e8fae88eb",
+      "fetched": "2026-12-18",
+      "plugin": "pstack"
+    }
+  ]
+}

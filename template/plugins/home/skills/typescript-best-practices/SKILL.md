@@ -3,7 +3,6 @@ name: typescript-best-practices
 description: TypeScript best practices. Use when reading or editing any .ts or .tsx file.
 paths: ["**/*.ts", "**/*.tsx"]
 disable-model-invocation: true
-source: https://github.com/cursor/plugins/tree/4d5593ed/pstack (pstack 0.15.49, MIT, Lauren Tan)
 ---
 
 # TypeScript best practices
