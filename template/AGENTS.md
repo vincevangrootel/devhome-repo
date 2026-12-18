@@ -13,6 +13,7 @@
 - **Code** in any repo {{OWNER}} owns follows `CODING-STANDARDS.md`. A repo's own `AGENTS.md` may list exceptions.
 - **Done means verified.** Run the repo's checks from its `docs/agents/verify.md`, prove websites with `/verify-site`, and report results, not hopes. `docs/verification.md`.
 - **Decisions and where we left off** go in `wiki/<repo>/` (rules: `wiki/README.md`). End a session with `/wrap-up`.
+- **Memory** holds only personal working preferences, one fact per note with the reason; decisions go in the wiki. Check a memory still holds before acting on it. Rules: `docs/memory.md`.
 - **Skills** live in `plugins/home/skills/` (the `home` plugin, installed once per machine, loads in every repo): this setup's own skills plus starter skills from superpowers, Matt Pocock's skills and pstack. Full sets installed as their own plugins replace their starter copies. `.claude/skills` links to each one so they also load here. `docs/skills.md` says what each does and how to update the starter skills (`scripts/update-skills.sh`, reviewed, then applied only on {{OWNER}}'s yes); update it, and bump the version in `plugins/home/.claude-plugin/plugin.json`, whenever a skill changes.
 - **Repos** carry only their own config in `docs/agents/` (issue tracker, triage labels, domain, verify, repo facts including who merges and production and staging). Each repo has its own `GLOSSARY.md` and `docs/adr/` once terms or decisions get settled (`docs/agents/domain.md`). Onboard or repair a repo with `/home:setup-repo`; `scripts/repo-check.sh` reports drift.
 

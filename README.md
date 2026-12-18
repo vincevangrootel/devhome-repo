@@ -72,6 +72,7 @@ my-home/                       private; start every agent session here
 │   ├── verification.md        how a change is proven
 │   ├── issues.md              issues as flow: open, work, close fast
 │   ├── skills.md              what each skill does, where it came from, how to update
+│   ├── memory.md              what goes in agent memory, what in the wiki
 │   ├── plan.md                plan and open decisions
 │   └── adr/                   decisions that span repos
 ├── wiki/                      per repo: where we left off, and why it is this way

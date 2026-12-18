@@ -22,6 +22,7 @@ The pattern is Matt Pocock's [home repo](https://www.aihero.dev/the-home-repo-pa
 | `docs/issues.md` | Issues hold questions, bugs and things to build, with five triage labels, and close as soon as they can. | Work flows instead of piling up. |
 | `docs/plan.md` | The plan and the open decisions. | One place to see where this is going. |
 | `wiki/` | Per repo: `index.md` (where we left off) and `decisions.md` (what you decided and rejected). Work that runs in stages uses ICM folders (`wiki/README.md`, Staged work). | The next session, or the next agent, doesn't reopen settled questions. |
+| `docs/memory.md` | What goes in the agent's memory (personal preferences, with the reason) and what goes in the wiki (decisions). | Memory stays on one machine; anything others need must be in git. |
 | `GLOSSARY.md`, `docs/adr/` | Your words, and decisions that span repos. Each repo gets its own too, once terms get settled. | Agents use your language. |
 | `scripts/repo-check.sh` | A read-only report of drift across all repos. | Setup decays quietly; this makes it visible. |
 
