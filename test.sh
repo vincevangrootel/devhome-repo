@@ -20,14 +20,16 @@ done
 left=$(grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' "$h" || true)
 [ -z "$left" ] || fail "placeholders left after setup: $left"
 # Only setup-repo's own run-time fields may still hold {{...}}.
-other=$(grep -rln '{{' "$h" | grep -v '/skills/setup-repo/' || true)
+other=$(grep -rln '{{' "$h" | grep -v -e '/skills/setup-repo/' -e '/.github/' || true)
 [ -z "$other" ] || fail "unexpected {{ in: $other"
 for f in .claude/settings.json .claude-plugin/marketplace.json plugins/home/.claude-plugin/plugin.json; do
   jq empty "$h/$f" || fail "invalid JSON: $f"
 done
 
 # SETUP step 4.5 to 4.7: link skills, executable bits, commit.
-(cd "$h/.claude/skills" && for d in ../../plugins/home/skills/*/; do ln -s "$d" "$(basename "$d")"; done)
+link() { (cd "$h/.claude/skills" && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done); }
+link; link  # twice: must be safe to rerun
+[ -z "$(find "$h/plugins" -type l)" ] || fail "stray link inside plugins/"
 chmod +x "$h/.claude/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
 git init -q -b main "$h"; git -C "$h" add -A
 git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up home repo'
@@ -50,5 +52,6 @@ printf -- '- app (an app): "%s/app". Clone from git@example.com:app.git if missi
 out=$(PLUGINS_JSON=/nonexistent sh "$h/scripts/repo-check.sh" || true)
 printf '%s\n' "$out" | grep -q 'NO-AGENTS app' || fail "repo-check missed the new repo: $out"
 printf '%s\n' "$out" | grep -q 'NO-LINK' && fail "skills not linked: $out"
+printf '%s\n' "$out" | grep -q 'NO-CI home' && fail "home repo has no CI: $out"
 
 echo "kit test: ok"

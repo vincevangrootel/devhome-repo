@@ -67,12 +67,13 @@ Settle open items in more rounds. **Stop here until the user says yes.**
    Then `grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' .` must print nothing. Other `{{...}}` fields inside `plugins/home/skills/setup-repo/` (`{{NAME}}`, `{{CHECKS}}` and so on) are filled later by that skill, per repo; leave them.
 3. **Write the pointers** under `## Other repos` in `AGENTS.md`, one line each, in Matt's format:
    `- <name> (<what it is, a few words>): "<REPOS>/<name>". Clone from <clone url> if missing.`
-   Quote paths. Add a hint when a repo needs one ("Read its docs/build-brief.md first.").
+   Quote paths. Add a hint when a repo needs one ("Read its docs/build-brief.md first."). A repo with no remote gets `No remote yet.` in place of the clone sentence.
 4. **Move the shared material** from the step 3 table: skills into `plugins/home/skills/<name>/` with their folders intact, one row each in `docs/skills.md`. Keep a note of where each came from in its row.
 5. **Link plugin skills** so they load inside the home repo too (the plugin is switched off there so nothing loads twice):
    ```sh
-   cd .claude/skills && for d in ../../plugins/home/skills/*/; do ln -s "$d" "$(basename "$d")"; done
+   cd .claude/skills && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done
    ```
+   Safe to run again; do the same whenever a skill is added later.
 6. **Make the hook executable**: `chmod +x .claude/hooks/block-dangerous-git.sh scripts/*.sh`.
 7. **Commit** in the home repo: `Set up home repo`.
 8. **Install the plugin** for the user, once per machine (Claude Code):
@@ -81,7 +82,7 @@ Settle open items in more rounds. **Stop here until the user says yes.**
    claude plugin install home@home
    ```
    Recommend Matt's skills too, if missing: `claude plugin install mattpocock-skills@claude-plugins-official`.
-9. **Remove moved copies** from child repos only on a new local branch per repo (`home/remove-shared-copies`), one commit each. The user reviews and pushes.
+9. **Remove moved copies** from child repos only on a new local branch per repo (`home/remove-shared-copies`), one commit each. The user reviews and pushes. A copy git does not track (`git status` shows it as `??`) cannot be removed on a branch: list it in the report and leave deleting it to the user.
 10. **Onboard each repo**: tell the user to start a new session in the home repo and run `/home:setup-repo <name>` per repo (it needs the plugin from step 8, so it works only in a new session). It writes `docs/agents/`, the wiki folder and the pointer block, and dry-runs the repo's checks. Suggest starting with the most active repo.
 
 ## Step 5. Prove it

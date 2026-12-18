@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4.3.0
+      - name: shellcheck
+        run: shellcheck scripts/*.sh .claude/hooks/*.sh
+      - name: repo-check self-test
+        run: sh scripts/repo-check.test.sh

@@ -45,6 +45,7 @@ my-home/                      private; start every agent session here
 │   ├── hooks/block-dangerous-git.sh
 │   └── skills/               one link per plugin skill
 ├── .claude-plugin/marketplace.json
+├── .github/workflows/ci.yml  shellcheck + repo-check self-test
 ├── plugins/home/             your shared skills, as one plugin installed once per machine
 │   └── skills/
 │       ├── setup-repo/       onboard or repair a repo
