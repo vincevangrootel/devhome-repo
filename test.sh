@@ -42,6 +42,10 @@ git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up 
 # The git guard, from inside the new home repo (SETUP step 5.2).
 sh "$h/scripts/guard.test.sh"
 
+# Docs name skills, never a path under plugins/home/skills/: starter copies disappear once their full plugin is installed.
+paths=$(grep -rn 'plugins/home/skills/[a-z<]' "$h" --include='*.md' | grep -v "^$h/plugins/home/skills/" || true)
+[ -z "$paths" ] || fail "doc points into plugins/home/skills/ (name the skill instead): $paths"
+
 # Every skill is complete (SKILL.md whose name matches its folder) and is either our own or in a bundled set;
 # every bundled skill is present, and every set has its license text.
 for d in "$h"/plugins/home/skills/*/; do
@@ -55,6 +59,7 @@ for set in $(jq -r '.sets[].set' "$src"); do
   grep -A6 "^## $set\$" "$h/plugins/home/THIRD-PARTY-LICENSES.md" | grep -q '^MIT License' || fail "no MIT license text for $set"
 done
 node --check "$h/plugins/home/skills/verify-site/scripts/verify.mjs" || fail "verify-site script does not parse"
+node "$h/plugins/home/skills/verify-site/scripts/verify.mjs" selftest --repo "$h" || fail "verify-site selftest"
 
 # Every file the rules point to exists.
 # shellcheck disable=SC2016 # literal backticks in the pattern, nothing to expand

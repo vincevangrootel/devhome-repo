@@ -16,8 +16,8 @@ Every repo uses its issue tracker for work that is not done yet: questions for {
 | What | Where |
 |---|---|
 | How to create, label, block and close issues with `gh` | `docs/agents/issue-tracker.md` in each repo |
-| Label names per repo | `docs/agents/triage-labels.md`; `/home:setup-repo` creates them on GitHub, `repo-check` reports missing ones |
-| Loose ends at the end of a session become issues | `/home:wrap-up`, group B |
+| Label names per repo | `docs/agents/triage-labels.md`; `/setup-repo` creates them on GitHub, `repo-check` reports missing ones |
+| Loose ends at the end of a session become issues | `/wrap-up` (`/home:wrap-up` outside the home repo), group B |
 | Turning a plan into issues, triaging them | Matt Pocock's `triage` (starter skill); `to-tickets` and `wayfinder` come with his full plugin (`docs/skills.md`) |
 
 Issues live in the repo they are about. Work that spans repos goes in the home repo's own tracker, or in `docs/plan.md` while it is still an idea.

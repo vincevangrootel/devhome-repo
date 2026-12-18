@@ -14,7 +14,7 @@ Instructions for the agent. The user pointed you here to get a home repo like th
 
 ## Get the template
 
-If this repo is not on disk yet, clone it to a temporary folder:
+If this repo is not on disk yet, clone it with exactly this command (shallow, into this folder; later steps refer to it):
 
 ```sh
 git clone --depth 1 https://github.com/vincevangrootel/devhome-repo.git "${TMPDIR:-/tmp}/devhome-repo"
@@ -100,7 +100,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    cd .claude/skills && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done
    ```
    Safe to run again; do the same whenever a skill is added later.
-7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, starter skills and the update review result, full plugins chosen, any rule the user changed) with today's date and "Source: setup chat". Check its line is in `wiki/index.md` (the template has it) and add a first entry to `wiki/log.md`. The other repos get their wiki folders in step 12.
+7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, starter skills and the update review result, full plugins chosen, any rule the user changed) with today's date and "Source: setup chat". Starter copies removed in step 10 are logged there, after those branches are merged. Check its line is in `wiki/index.md` (the template has it) and add a first entry to `wiki/log.md`. The other repos get their wiki folders in step 12.
 8. **Make scripts executable**: `chmod +x .claude/hooks/block-dangerous-git.sh scripts/*.sh`.
 9. **Commit** in the home repo: `Set up home repo`. If git has no identity set, ask the user for name and email and commit with `git -c user.name="..." -c user.email="..." commit`.
 10. **Install the plugin** for the user, once per machine (Claude Code). Show each command before running it:
@@ -113,14 +113,15 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    2. On their yes, on a new branch `home/remove-starter-<set>`: delete the folders that set lists in `plugins/home/skills.sources.json`, empty its `skills` list, remove the dead links in `.claude/skills`, update the Starter skills table in `docs/skills.md`, bump the version in `plugins/home/.claude-plugin/plugin.json`, and commit. Skill names in `CODING-STANDARDS.md` and `docs/` stay as they are: the agent finds a skill by its name in whichever plugin holds it.
    3. If both pstack and mattpocock-skills are installed, ask which they prefer for test-first work (`pstack:tdd`, `mattpocock-skills:tdd`, or superpowers' `test-driven-development` if that is installed too) and for `teach` (`pstack:teach` or `mattpocock-skills:teach`). Write the answers at the end of the **Skills** bullet in the home `AGENTS.md`, for example "Test-first work: `mattpocock-skills:tdd`.", and log them in `wiki/<HOME_NAME>/decisions.md`, on the same branch. Offer to disable the ones they will not use.
    4. Merge the branch into `main` when they say so (it is their home repo; they decide).
+   5. After the merges, run `claude plugin update home@home` so the installed plugin matches the bumped version (else `repo-check` reports `OLD-INSTALL`), and add one entry to `wiki/<HOME_NAME>/decisions.md` listing every set whose starter copies came out.
    `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE home/<skill>`.
    If a command fails, report it and go on.
 11. **Remove moved copies** from child repos only on a new local branch per repo (`home/remove-shared-copies`), one commit each. The user reviews and pushes. A copy git does not track (`git status` shows it as `??`) cannot be removed on a branch: list it in the report and leave deleting it to the user.
-12. **Onboard each repo**: tell the user to start a new session in the home repo and run `/home:setup-repo <name>` per repo (it needs the plugin from step 10, so it works only in a new session). It writes `docs/agents/` (issue tracker, triage labels, domain docs, verification, repo facts), asks per repo who merges (the user, by default) and whether production gets staging, creates the triage labels on GitHub on their yes, adds the wiki folder and the pointer block, and dry-runs the repo's checks. Suggest starting with the most active repo.
+12. **Onboard each repo**: tell the user to start a new session in the home repo and run `/setup-repo <name>` per repo (in the home repo the skill loads through `.claude/skills`, without the `home:` prefix; it needs a new session to load). One repo at a time: merge its `claude/register-<name>` branch into the home `main` before onboarding the next, or the wiki index edits conflict. It writes `docs/agents/` (issue tracker, triage labels, domain docs, verification, repo facts), asks per repo who merges (the user, by default) and whether production gets staging, creates the triage labels on GitHub on their yes, adds the wiki folder and the pointer block, and dry-runs the repo's checks. Suggest starting with the most active repo.
 
 ## Step 5. Prove it
 
-1. Run `sh scripts/repo-check.test.sh` and `sh scripts/update-skills.test.sh` (each must print `ok`) and `sh scripts/repo-check.sh` (lists repos not yet onboarded, such as NO-AGENTS, NO-CONFIG and NO-WIKI for each pointed repo, and NOT-INSTALLED until step 10; that is expected before step 12).
+1. Run `sh scripts/repo-check.test.sh` and `sh scripts/update-skills.test.sh` (each must print `ok`) and `sh scripts/repo-check.sh` (lists repos not yet onboarded, such as NO-AGENTS, NO-CONFIG and NO-WIKI for each pointed repo, and NOT-INSTALLED until step 10; that is expected before step 12). repo-check reads each repo's default branch, so these findings stay until the onboarding branches from step 12 are merged.
 2. Run `sh scripts/guard.test.sh` (must print `ok`): the git guard blocks force-push and friends, allows normal commands, and lets one approved command through.
 3. Ask the user to start a fresh session in the home repo and try: open a pointed repo (the agent should find it by its pointer and read its `AGENTS.md` first), and name a repo whose folder is missing (it should clone it to the stated path).
 
@@ -129,5 +130,5 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
 End with one message:
 
 1. **What was created and moved**, and what each check in step 5 printed.
-2. **The tour**: `docs/how-it-works.md`, in short: the pieces table, then the "Day to day" table, so the user knows what to say for each job. Point out the rules that matter most: they decide merges, unless they deliberately hand that to agents for a repo (`docs/git-workflow.md`); nothing counts as done without proof (`docs/verification.md`); issues flow and close fast (`docs/issues.md`); starter skills update only after a review and their yes (`docs/skills.md`); and `/home:wrap-up` ends a session.
-3. **What is left for them**: push the home repo to a **private** remote, review the child-repo branches, onboard the remaining repos with `/home:setup-repo`, and read `GUARDRAILS.md` and `CODING-STANDARDS.md` once to make them their own.
+2. **The tour**: `docs/how-it-works.md`, in short: the pieces table, then the "Day to day" table, so the user knows what to say for each job. Point out the rules that matter most: they decide merges, unless they deliberately hand that to agents for a repo (`docs/git-workflow.md`); nothing counts as done without proof (`docs/verification.md`); issues flow and close fast (`docs/issues.md`); starter skills update only after a review and their yes (`docs/skills.md`); and `/wrap-up` ends a session (`/home:wrap-up` in every repo other than the home repo).
+3. **What is left for them**: push the home repo to a **private** remote, review the child-repo branches, onboard the remaining repos with `/setup-repo` from the home repo, one at a time, and read `GUARDRAILS.md` and `CODING-STANDARDS.md` once to make them their own.

@@ -31,13 +31,13 @@ The pattern is Matt Pocock's [home repo](https://www.aihero.dev/the-home-repo-pa
 | You want to... | Say or run |
 |---|---|
 | Work in a repo | Start the agent here and name the repo and task. |
-| Add a new repo | `/home:setup-repo <name or git URL>` |
+| Add a new repo | `/setup-repo <name or git URL>` in the home repo, one repo at a time |
 | Check the whole setup | "check the repos" (`repo-check`) |
 | Turn a plan into issues, or triage them | `/to-tickets`, `/triage` (Matt's skills) |
 | Update the starter skills | `sh scripts/update-skills.sh`, read the review, then apply on your yes (`docs/skills.md`) |
 | Pin down a fuzzy idea | `/grill-with-docs` or `/grilling` (Matt's skills) |
 | Prove a website change | "verify the site" (`verify-site`) |
-| End a session | `/home:wrap-up` |
+| End a session | `/wrap-up` in the home repo, `/home:wrap-up` in any other repo |
 | Change a shared skill | Edit it in `plugins/home/skills/`, update `docs/skills.md`, bump `plugin.json`, then `claude plugin update home@home`. |
 
 ## What the agent will always ask you first

@@ -5,11 +5,12 @@ import { spawn, execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import net from "node:net";
 import { createRequire } from "node:module";
 
 const CACHE = path.join(os.homedir(), ".cache", "verify-site");
 const PW_VERSION = "1.49.1";
-const STATE_ROOT = "/tmp/verify-site";
+const STATE_ROOT = path.join(os.tmpdir(), "verify-site");
 const args = process.argv.slice(2);
 const cmd = args[0];
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i > -1 ? args[i + 1] : def; };
@@ -23,9 +24,27 @@ function config() {
   if (!m) die(`${f} has no \`\`\`json block`);
   const c = JSON.parse(m[1]);
   for (const k of ["start", "port", "pages"]) if (!(k in c)) die(`verify.md json is missing "${k}"`);
-  c.port = Number(opt("port", c.port));
+  // Without --port, reuse the port an earlier launch picked for this repo.
+  c.port = Number(opt("port", launchedPort() ?? c.port));
   return c;
 }
+// Evidence is filed under the repo's name, also when it runs in a worktree (.worktrees/<branch>).
+function repoName() {
+  try {
+    const common = execSync("git rev-parse --path-format=absolute --git-common-dir", { cwd: repo, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    if (path.basename(common) === ".git") return path.basename(path.dirname(common));
+  } catch {}
+  return path.basename(repo);
+}
+function launchedPort() {
+  if (!fs.existsSync(STATE_ROOT)) return undefined;
+  for (const d of fs.readdirSync(STATE_ROOT)) {
+    try { const s = JSON.parse(fs.readFileSync(path.join(STATE_ROOT, d, "state.json"), "utf8")); if (path.resolve(s.repo) === repo) return s.port; } catch {}
+  }
+  return undefined;
+}
+const free = (port) => new Promise((ok) => { const srv = net.createServer().once("error", () => ok(false)).listen(port, "127.0.0.1", () => srv.close(() => ok(true))); });
+async function freePort(from) { for (let p = from; p < from + 100; p++) if (await free(p)) return p; die(`no free port in ${from}-${from + 99}`); }
 const stateDir = (port) => path.join(STATE_ROOT, String(port));
 const head = () => execSync("git rev-parse --short HEAD", { cwd: repo }).toString().trim();
 const readState = (port) => { try { return JSON.parse(fs.readFileSync(path.join(stateDir(port), "state.json"), "utf8")); } catch { return null; } };
@@ -59,7 +78,12 @@ async function launch() {
   const c = config();
   const s = readState(c.port);
   if (s && alive(s.pid)) die(`already running on port ${c.port} (pid ${s.pid}, ${s.repo}). Run cleanup first.`);
-  if (await up(`http://127.0.0.1:${c.port}/`)) die(`port ${c.port} is taken by something this skill did not start. Pick another with --port.`);
+  if (!(await free(c.port))) {
+    if (opt("port")) die(`port ${c.port} is taken by something this skill did not start. Pick another with --port.`);
+    const p = await freePort(c.port + 1);
+    console.log(`NOTE  port ${c.port} is taken by something this skill did not start; using ${p}. doctor, drive and cleanup find it on their own.`);
+    c.port = p;
+  }
   fs.mkdirSync(stateDir(c.port), { recursive: true });
   const log = fs.openSync(path.join(stateDir(c.port), "server.log"), "w");
   const child = spawn("sh", ["-c", c.start.replaceAll("{port}", String(c.port))], { cwd: repo, detached: true, stdio: ["ignore", log, log] });
@@ -118,7 +142,7 @@ async function drive() {
   const names = args.slice(1).filter((a, i, all) => !a.startsWith("--") && !(all[i - 1] || "").startsWith("--"));
   const pages = names.length ? c.pages.filter((p) => names.includes(p.name)) : c.pages;
   if (!pages.length) die(`no page named ${names.join(", ")}. Pages: ${c.pages.map((p) => p.name).join(", ")}`);
-  const out = path.join(STATE_ROOT, "evidence", path.basename(repo), `${new Date().toISOString().replace(/[:.]/g, "-")}-${url ? new URL(url).hostname : head()}`);
+  const out = path.join(STATE_ROOT, "evidence", repoName(), `${new Date().toISOString().replace(/[:.]/g, "-")}-${url ? new URL(url).hostname : head()}`);
   fs.mkdirSync(out, { recursive: true });
   const allow = (c.allowHosts || []).concat(["127.0.0.1", "localhost"], url ? [new URL(url).hostname] : []);
   const browser = await pw.webkit.launch();
@@ -169,6 +193,19 @@ function cleanup() {
   console.log(`OK    stopped pid ${s.pid} on port ${c.port}`);
 }
 
-const cmds = { launch, doctor: () => doctor(false), drive, cleanup };
+// Cheap self-check of the pure helpers: node verify.mjs selftest
+async function selftest() {
+  const assert = (ok, what) => { if (!ok) die(`selftest: ${what}`); };
+  assert(STATE_ROOT.startsWith(os.tmpdir()), "state lives under the OS temp dir");
+  assert(repoName() === path.basename(path.dirname(execSync("git rev-parse --path-format=absolute --git-common-dir", { cwd: repo }).toString().trim())), "repo name comes from the main checkout");
+  const srv = net.createServer().listen(0, "127.0.0.1"); await new Promise((ok) => srv.once("listening", ok));
+  const taken = srv.address().port;
+  assert(!(await free(taken)), "a listening port is not free");
+  assert((await freePort(taken)) !== taken, "freePort skips a taken port");
+  srv.close();
+  console.log("verify-site selftest: ok");
+}
+
+const cmds = { launch, doctor: () => doctor(false), drive, cleanup, selftest };
 if (!cmds[cmd]) die("usage: verify.mjs <launch|doctor|drive [page...] [--device iphone-17-pro,iphone-se,desktop]|cleanup> [--repo PATH] [--port N] [--url https://deployed.site]");
 await cmds[cmd]();
