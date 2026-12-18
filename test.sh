@@ -49,6 +49,7 @@ done
 node --check "$h/plugins/home/skills/verify-site/scripts/verify.mjs" || fail "verify-site script does not parse"
 
 # Every file the rules point to exists.
+# shellcheck disable=SC2016 # literal backticks in the pattern, nothing to expand
 for f in $(grep -oh '`[A-Za-z/.-]*\.md`' "$h/AGENTS.md" "$h/docs/how-it-works.md" "$h/CODING-STANDARDS.md" | tr -d '`' | sort -u); do
   case "$f" in docs/agents/*|wiki/*/*|index.md|decisions.md) continue ;; esac  # written per repo later
   [ -e "$h/$f" ] || [ -e "$h/wiki/$f" ] || fail "referenced file missing: $f"
