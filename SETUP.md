@@ -33,15 +33,15 @@ Before any question, tell the user in a short message:
 
 ## Step 1. Inventory the repos, then round one
 
-Find every git repo under the user's home folder (skip `node_modules`, `.cache`, `Library`, vendor and dependency folders). For each: path, remote URL, visibility (`gh repo view --json visibility` when on GitHub), last commit date.
+Find every git repo under the user's home folder (skip `node_modules`, `.cache`, `Library`, vendor and dependency folders). For each: path, remote URL, visibility (`gh repo view --json visibility` when on GitHub; "no remote" otherwise), last commit date.
 
 Then ask round one:
 
 1. **Repos root**: where clones live. Recommend the folder that already holds most of them, or `~/repos`. One flat folder, one clone per repo, named like the remote.
 2. **Home repo name and place**: recommend `home`, as a sibling of the repos root (for example `~/repos` and `~/home`), not inside it.
 3. **Which repos get a pointer**: recommend every repo with a commit in the last six months; list the rest so the user can add them.
-4. **Your name**, as agents should call you in rules ("Ask Sam before..."). Recommend the first name from `git config user.name`.
-5. **Bundled skill sets**: the home plugin ships three full skill sets, Matt Pocock's skills, Jesse Vincent's `superpowers` and Lauren Tan's (poteto's) `pstack`. Say in one line what each brings (`template/docs/skills.md`, Bundled skill sets) and that in step 4 you fetch their latest versions and show the user what changed before anything lands. Recommend keeping all three. If the user already has any of them installed as a separate plugin, those skills would load twice: recommend disabling the separate plugin after setup (`claude plugin disable <name>`), and do it only on their yes.
+4. **Your name**, as agents should call you in rules ("Ask Sam before..."). Recommend the first name from `git config user.name`; if that is unset, ask.
+5. **Bundled skill sets**: the home plugin ships three full skill sets, Matt Pocock's skills, Jesse Vincent's `superpowers` and Lauren Tan's (poteto's) `pstack`. Say in one line what each brings (`template/docs/skills.md`, Bundled skill sets) and that in step 4 you fetch their latest versions and show the user what changed before anything lands. Recommend keeping all three. If the user already has any of them installed as a separate plugin, those skills would load twice: recommend disabling the separate plugin after setup (`claude plugin disable <name>`), and do it only on their yes. To see what is installed: `claude plugin list`, or the keys of `~/.claude/plugins/installed_plugins.json`.
 6. **Who uses it**: personal (recommended) or a team. A team home repo keeps personal notes out of the wiki.
 
 ## Step 2. Inventory the shared material
@@ -77,6 +77,12 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    | `{{HOME_NAME}}` | its folder name |
    | `{{REPOS}}` | absolute path of the repos root |
 
+   Replace only these four names, so other `{{...}}` text stays as it is (the bundled skills contain some):
+   ```sh
+   grep -rl '{{' . | while IFS= read -r f; do
+     sed -e "s|{{OWNER}}|<name>|g" -e "s|{{HOME_NAME}}|<folder>|g" -e "s|{{HOME}}|<home path>|g" -e "s|{{REPOS}}|<repos path>|g" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+   done
+   ```
    Then `grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' .` must print nothing. Other `{{...}}` fields inside `plugins/home/skills/setup-repo/` (`{{NAME}}`, `{{CHECKS}}` and so on) are filled later by that skill, per repo; leave them. `.github/workflows/` uses GitHub's own `${{ }}`; leave it.
 3. **Bring the bundled skills up to date.** The template carries the three sets as they were when the kit was last updated. Fetch the latest and review it before anything lands:
    1. Explain to the user in two sentences: the sets are open-source skills bundled in their home plugin; you will fetch the newest version, check it, and show them what changed; nothing changes without their yes.
@@ -84,7 +90,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    3. Review it yourself: read every flagged line, every new or changed script, and skim the diff of every changed `SKILL.md`. Look for scripts that download or run code, network calls, instructions to send data somewhere, to hide things from the user, or to skip checks.
    4. Report to the user: how many skills are new, changed and removed, what stands out, and anything risky with the file and line. **Strongly recommend they double-check the diff themselves**, even when you found nothing: your review is a first pass.
    5. Only on their yes: `sh scripts/update-skills.sh --apply <folder>` with the folder from sub-step 2. If they say no, keep the template's versions; that is fine.
-   If the script stops because a license is no longer MIT, show the user and ask before going on.
+   If it prints `0 new, 0 changed, 0 removed`, there is nothing to apply: say so and go on. If the script stops because a license is no longer MIT, show the user and ask before going on. `--apply` also links new skills into `.claude/skills`; step 6 below catches the rest.
 4. **Write the pointers** under `## Other repos` in `AGENTS.md`, one line each, in Matt's format:
    `- <name> (<what it is, a few words>): "<REPOS>/<name>". Clone from <clone url> if missing.`
    Quote paths. Add a hint when a repo needs one ("Read its docs/build-brief.md first."). A repo with no remote gets `No remote yet.` in place of the clone sentence.
@@ -94,9 +100,9 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    cd .claude/skills && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done
    ```
    Safe to run again; do the same whenever a skill is added later.
-7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, bundled sets and the update review result, any rule the user changed) with today's date and "Source: setup chat". Add its line to `wiki/index.md` and a first entry to `wiki/log.md`.
+7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, bundled sets and the update review result, any rule the user changed) with today's date and "Source: setup chat". Check its line is in `wiki/index.md` (the template has it) and add a first entry to `wiki/log.md`. The other repos get their wiki folders in step 12.
 8. **Make scripts executable**: `chmod +x .claude/hooks/block-dangerous-git.sh scripts/*.sh`.
-9. **Commit** in the home repo: `Set up home repo`.
+9. **Commit** in the home repo: `Set up home repo`. If git has no identity set, ask the user for name and email and commit with `git -c user.name="..." -c user.email="..." commit`.
 10. **Install the plugin** for the user, once per machine (Claude Code). Show each command before running it:
    ```sh
    claude plugin marketplace add "<HOME>"
@@ -109,7 +115,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
 
 ## Step 5. Prove it
 
-1. Run `sh scripts/repo-check.test.sh` and `sh scripts/update-skills.test.sh` (each must print `ok`) and `sh scripts/repo-check.sh` (lists repos not yet onboarded; that is expected before step 4.11).
+1. Run `sh scripts/repo-check.test.sh` and `sh scripts/update-skills.test.sh` (each must print `ok`) and `sh scripts/repo-check.sh` (lists repos not yet onboarded, such as NO-AGENTS, NO-CONFIG and NO-WIKI for each pointed repo, and NOT-INSTALLED until step 10; that is expected before step 12).
 2. Run `sh scripts/guard.test.sh` (must print `ok`): the git guard blocks force-push and friends, allows normal commands, and lets one approved command through.
 3. Ask the user to start a fresh session in the home repo and try: open a pointed repo (the agent should find it by its pointer and read its `AGENTS.md` first), and name a repo whose folder is missing (it should clone it to the stated path).
 

@@ -101,6 +101,7 @@ for d in "$stage/current"/*/; do
 done
 echo "== $new new, $changed changed, $gone removed"
 echo "== lines to read first (added lines that run code, reach the network, or handle secrets)"
-grep -n -E '^\+.*(curl |wget |fetch\(|https?://|eval |base64|exec\(|child_process|ssh |\.env|token|password|secret|rm -rf|chmod |\| *sh)' "$stage/changes.diff" | cut -c1-200 | head -60 || echo "(none)"
+risky=$(grep -n -E '^\+.*(curl |wget |fetch\(|https?://|eval |base64|exec\(|child_process|ssh |\.env|token|password|secret|rm -rf|chmod |\| *sh)' "$stage/changes.diff" | cut -c1-200 | head -60)
+echo "${risky:-(none)}"
 echo "== full diff: $stage/changes.diff ($(wc -l < "$stage/changes.diff" | tr -d ' ') lines)"
-echo "Nothing was written. After review and the user's yes: sh scripts/update-skills.sh --apply $stage"
+if [ "$new$changed$gone" = 000 ]; then echo "Nothing to update. Nothing was written."; else echo "Nothing was written. After review and the user's yes: sh scripts/update-skills.sh --apply $stage"; fi
