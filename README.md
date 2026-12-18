@@ -95,9 +95,9 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 
 **4. The wiki** (`wiki/README.md`). One folder per repo: `index.md` (status, where we left off, what's open) and `decisions.md` (what you decided, why, and what you rejected, with a "decided, don't reopen" list). It links to the repo's own files and doesn't copy them. Pages follow OKF v0.3 headers with a human review state. Work that runs in stages uses ICM: numbered stage folders, a short contract per stage, and outputs you can edit between stages.
 
-**5. Issues** (`docs/issues.md`). Questions, bugs and things to build are issues with Matt's five triage labels, created per repo by `/home:setup-repo`. They flow: few open, closed fast with a comment, closed by the pull request that finishes them.
+**5. Issues** (`docs/issues.md`). Questions, bugs and things to build are issues with Matt's five triage labels, created per repo by `/setup-repo` (run from the home repo). They flow: few open, closed fast with a comment, closed by the pull request that finishes them.
 
-**6. Wrap-up** (`/home:wrap-up`). Ends a session: finds decisions not logged, wiki lines out of date, branches to clean, unfinished work (drafted as issues), claims without proof, skill changes not recorded, lessons not saved and work still running. It shows one plan in groups A to F and acts only on the groups you approve.
+**6. Wrap-up** (`/wrap-up` in the home repo, `/home:wrap-up` in any other repo). Ends a session: finds decisions not logged, wiki lines out of date, branches to clean, unfinished work (drafted as issues), claims without proof, skill changes not recorded, lessons not saved and work still running. It shows one plan in groups A to F and acts only on the groups you approve.
 
 ## What it adds to Matt's pattern
 

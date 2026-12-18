@@ -8,6 +8,10 @@ disable-model-invocation: true
 
 Every repo gets the same shared skills (the `home` plugin) and carries only small config in `docs/agents/`. This skill writes that config. It is safe to run again: on a repo that already has the files it fills only what is missing and shows a diff for anything it would change.
 
+Run it from the home repo, where it is `/setup-repo` (the `home` plugin is off there, so `/home:setup-repo` does not exist in that repo). Onboard one repo at a time: its `claude/register-<name>` branch must be merged into the home `main` before the next repo starts, or the two wiki index edits conflict.
+
+Talk to the user directly ("you"), not about them by name; {{OWNER}} in this file is that user.
+
 Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_REPO` is `"{{HOME}}"`. `ROOT` is `"{{REPOS}}"`. Quote paths.
 
 ## Hard rules
@@ -25,7 +29,8 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
    - owner, repo, default branch, visibility: `gh repo view --json nameWithOwner,defaultBranchRef,visibility,sshUrl`. No GitHub remote: tracker is "none".
    - checks: the CI workflow in `.github/workflows/` first (copy its run commands), else `package.json` scripts (`format`, `lint`, `typecheck`, `test`), `pyproject.toml`, `Cargo.toml`, `go.mod`, shell scripts. Follow `HOME_REPO/CODING-STANDARDS.md` for the tool per language.
    - website: a framework or hosting config (`vite.config.*`, `next.config.*`, `astro.config.*`, `wrangler.*`, `netlify.toml`, `vercel.json`) or an `index.html`. Guess the start command and port.
-   - existing files: `AGENTS.md`, `CLAUDE.md`, `docs/agents/*`, `GLOSSARY.md`, `docs/adr/`, `.claude/skills/`.
+   - existing files: `AGENTS.md`, `CLAUDE.md`, `docs/agents/*`, `GLOSSARY.md`, `docs/adr/`, `.claude/skills/`; in the home repo, an existing pointer and `wiki/<name>/`.
+   - tools: for each check the standards call for, whether its tool is installed (`command -v`). A missing tool is reported in step 3 with the install command; install it only on {{OWNER}}'s yes, and never drop the check because the tool is missing.
 
 3. **Ask**, in one message, only what is still unknown, each with a recommended answer. Usually:
    - what the repo is for, in one sentence;
@@ -37,20 +42,20 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
    Never ask for something a file already says.
 
 4. **Write**, in the worktree:
-   - `docs/agents/issue-tracker.md` from `T/issue-tracker.md` (`{{REPO_SLUG}}` is owner/repo), `triage-labels.md` from `T/triage-labels.md`, `domain.md` from `T/domain.md` (`{{NAME}}` is the repo name). No GitHub remote: write in `issue-tracker.md` that the repo has no tracker yet and skip the labels. Matt Pocock's `/setup-matt-pocock-skills` (bundled) does the same job with more questions; use it instead if {{OWNER}} prefers.
+   - `docs/agents/issue-tracker.md` from `T/issue-tracker.md` (`{{REPO_SLUG}}` is owner/repo), `triage-labels.md` from `T/triage-labels.md`, `domain.md` from `T/domain.md` (`{{NAME}}` is the repo name). No remote: write at the top of `issue-tracker.md` "No remote yet; issues and labels start when one is added (run `/setup-repo <name>` again then)." and skip the labels. Matt Pocock's `/setup-matt-pocock-skills` (bundled) does the same job with more questions; use it instead if {{OWNER}} prefers.
    - **Labels**, if {{OWNER}} said yes: for each row of `triage-labels.md`, `gh label create <label> --force --description "<meaning>"` (`--force` updates a label that exists instead of failing).
-   - `docs/agents/verify.md` from `T/verify.md`: `{{CHECKS}}` is the detected commands, one per line. For a website, `{{SITE_NOTE}}` is `T/site-block.md` filled in (start command with `{port}`, port), read by the `verify-site` skill; otherwise the line `No website.` See `HOME_REPO/docs/verification.md`.
+   - `docs/agents/verify.md` from `T/verify.md`: `{{CHECKS}}` is the detected commands, one per line. `{{CHECKS_SOURCE}}` is "They are the commands CI runs." when they came from a CI workflow, otherwise "There is no CI yet; these are the commands found in the repo." For a website, `{{SITE_NOTE}}` is `T/site-block.md` filled in (start command with `{port}`, port), read by the `verify-site` skill; otherwise the line `No website.` See `HOME_REPO/docs/verification.md`.
    - `docs/agents/repo.md` from `T/repo.md`. Kind is one of site, app, library, tooling, notes. Deploy: the command, then the read-only check that confirms it, or "none". Production and Staging: the addresses, `none`, or for staging `not needed: <reason>`. Merge: `owner`, or `agent after checks pass` only after {{OWNER}}'s explicit yes in this chat.
    - No `AGENTS.md`: create one with a title and the one-sentence purpose. Then append `T/agents-block.md` with `{{NAME}}` filled in, unless the file already points at `docs/agents/`. No `CLAUDE.md`: create it with the single line `@AGENTS.md`.
    - Keep existing files. Add what is missing, show a diff for anything else and change it only on {{OWNER}}'s yes.
 
-5. **Register** in the home repo, on a branch `claude/register-<name>` (skip what exists):
+5. **Register** in the home repo, on a branch `claude/register-<name>` from the latest home `main`, in a worktree at `HOME_REPO/.worktrees/claude-register-<name>` (`.worktrees/` is in the home repo's `.git/info/exclude` too). Skip what exists; a repo with a pointer but no `wiki/<name>/` gets only the missing wiki files:
    - add the pointer under `## Other repos` in `AGENTS.md`: `- <name> (<one line>): "ROOT/<name>". Clone from <clone url> if missing.`
    - create `wiki/<name>/index.md` and `wiki/<name>/decisions.md` per `HOME_REPO/wiki/README.md`, filled from what you detected and {{OWNER}}'s answers. `decisions.md` records, with today's date: who merges (and, for agent merge, that {{OWNER}} chose it and why), production and staging, and any other choice from step 3. Add a line to `wiki/index.md` and an entry to `wiki/log.md`.
 
-6. **Dry run** in the worktree: every command under `## Checks`, reporting each exit code; for a site, `verify-site` `launch`, `doctor`, `drive home`, `cleanup` with `--repo <worktree>`; then `HOME_REPO/scripts/repo-check.sh`, keeping only lines for this repo. A failure is reported as a failure, with its output. Never weaken a check to make it pass.
+6. **Dry run** in the worktree: every command under `## Checks`, reporting each exit code; for a site, `verify-site` `launch`, `doctor`, `drive home`, `cleanup` with `--repo <worktree>`; then `HOME_REPO/scripts/repo-check.sh`, keeping only lines for this repo. Until both branches are merged, repo-check reads the unchanged default branches and still shows NO-AGENTS, NO-CONFIG and NO-WIKI for this repo: that is expected, say so, and do not count it as a failure. A failure is reported as a failure, with its output. Never weaken a check to make it pass.
 
-7. **Commit** on both branches (`Set up docs/agents for <name>`, `Register <name>`), and stop. Report in plain words: files written, checks run with results, labels created, what {{OWNER}} decides (merge, push, any skill copies `repo-check` flags as DUPLICATE).
+7. **Commit** on both branches (`Set up docs/agents for <name>`, `Register <name>`), and stop. Report in plain words: files written, checks run with results, labels created, what {{OWNER}} decides (merge, push, any skill copies `repo-check` flags as DUPLICATE). Remind them to merge `claude/register-<name>` before onboarding the next repo.
 
 ## Skill copies in the repo
 

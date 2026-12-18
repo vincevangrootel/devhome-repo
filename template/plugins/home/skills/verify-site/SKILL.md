@@ -20,7 +20,7 @@ node $S/scripts/verify.mjs drive   --repo <path> [page ...] [--device iphone-17-
 node $S/scripts/verify.mjs cleanup --repo <path>      # stop only what launch started
 ```
 
-All take `--port N` to override the repo's port when two worktrees run at once. State lives in `/tmp/verify-site/<port>/`; evidence (full-page screenshots plus `result.json`) in `/tmp/verify-site/evidence/<repo>/<time>-<HEAD>/`, never in the repo.
+All take `--port N` to override the repo's port when two worktrees run at once. Without `--port`, `launch` takes the next free port when the repo's port is busy and says which; `doctor`, `drive` and `cleanup` find it on their own. State lives in `<temp>/verify-site/<port>/` and evidence (full-page screenshots plus `result.json`) in `<temp>/verify-site/evidence/<repo>/<time>-<HEAD>/`, where `<temp>` is the OS temp folder and `<repo>` the repo's name, also from a worktree; never in the repo. `node $S/scripts/verify.mjs selftest` checks these helpers.
 
 `drive` exits 0 when everything is PROVED, 2 when anything FAILED.
 

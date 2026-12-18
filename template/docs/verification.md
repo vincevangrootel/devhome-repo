@@ -24,7 +24,7 @@ Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implem
 
 Visual work (a page, a screenshot, a generated image, a PDF) is not checked until someone has looked at it at full size. A thumbnail hides cut-off text, overflow, blurry edges and a wrong page.
 
-- Open every screenshot `verify-site` saves (full-page PNGs per page, device and step label in `/tmp/verify-site/evidence/<repo>/<time>-<commit>/`, with `result.json`; see the `verify-site` skill) and zoom in on edges, the header, the menu and anything that changed.
+- Open every screenshot `verify-site` saves (full-page PNGs per page, device and step label in `<temp>/verify-site/evidence/<repo>/<time>-<commit>/`, where `<temp>` is the OS temp folder, with `result.json`; see the `verify-site` skill) and zoom in on edges, the header, the menu and anything that changed.
 - For images, look at the corners and edges at 100%, not only the middle.
 - For a PDF, go through every page, not just the first.
 - Report what you looked at. Anything you could not open is "not verified", named as such.
@@ -56,4 +56,4 @@ Whoever changes a page updates its entry in the same branch. The full step forma
 
 ## Requirements
 
-`verify-site` needs Node 18 or later. Playwright and WebKit install once per machine in `~/.cache/verify-site/` on first use (a pinned version, with install scripts off), never inside a repo. Evidence goes to `/tmp/verify-site/evidence/`, never into git.
+`verify-site` needs Node 18 or later. Playwright and WebKit install once per machine in `~/.cache/verify-site/` on first use (a pinned version, with install scripts off), never inside a repo. Evidence goes to `verify-site/evidence/` in the OS temp folder, never into git.

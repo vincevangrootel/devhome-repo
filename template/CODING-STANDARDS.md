@@ -13,7 +13,7 @@ A starting set. Change it to fit how you work; it is yours now.
 
 ## Principles
 
-Before writing or changing code, read the ones that fit the task. They are plain files in `plugins/home/skills/<name>/SKILL.md`, so any agent can read them; in Claude Code they also run as `/home:<name>`. They come from pstack (Lauren Tan, MIT).
+Before writing or changing code, read the ones that fit the task. Find each by its skill name: it is a starter skill in the `home` plugin or, once the full pstack plugin is installed, a skill of that plugin (`pstack:<name>`). Agents without Claude Code plugins read the skill file wherever that skill is installed. They come from pstack (Lauren Tan, MIT).
 
 - `principle-boundary-discipline`: validation, error handling, adapters.
 - `principle-make-operations-idempotent`: anything that writes, retries or resumes.

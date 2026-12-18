@@ -10,8 +10,8 @@ Outside the home repo the skills are named `home:<skill>`. Inside it they load u
 
 | Skill | What it does | How it starts |
 |---|---|---|
-| setup-repo | Onboards or repairs a repo: clone, `docs/agents/` (issue tracker, labels, domain, verify, repo facts with merge and staging choices), GitHub labels, pointer block, wiki folder, `.worktrees` exclude, dry run of its checks. Branches only, never pushes. | slash only: `/home:setup-repo <name or URL>` |
-| wrap-up | Ends a session: decisions, wiki, git cleanup, issues for loose ends, unproven claims, skills, memory, loose ends. Shows one plan in groups A to F, acts only on approved groups. | slash only: `/home:wrap-up` |
+| setup-repo | Onboards or repairs a repo: clone, `docs/agents/` (issue tracker, labels, domain, verify, repo facts with merge and staging choices), GitHub labels, pointer block, wiki folder, `.worktrees` exclude, dry run of its checks. Branches only, never pushes. | slash only, from the home repo: `/setup-repo <name or URL>` |
+| wrap-up | Ends a session: decisions, wiki, git cleanup, issues for loose ends, unproven claims, skills, memory, loose ends. Shows one plan in groups A to F, acts only on approved groups. | slash only: `/wrap-up` in the home repo, `/home:wrap-up` elsewhere |
 | verify-site | Proves a website change in the running site: launches it, drives its pages in WebKit at two phone sizes and desktop, saves screenshots, reports PROVED or FAILED; `drive --url` checks the deployed site. Each repo describes itself in `docs/agents/verify.md`. Based on pstack's `create-verification-skill`. | auto, or "verify the site" |
 | repo-check | Runs `scripts/repo-check.sh`: a read-only drift check of every pointed repo and the home plugin. | auto, or "check the repos" |
 | vet-before-use | Security check before installing a third-party repo, skill, plugin or MCP server: provenance, dependencies, everything that leaves the machine, red flags. Same report and score every time. `update-skills.sh` reviews use it. MIT, by the kit's author. | auto, or "vet <url>" |

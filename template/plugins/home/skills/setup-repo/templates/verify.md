@@ -4,7 +4,7 @@ How to prove a change in this repo. Read by agents before they say "done", and b
 
 ## Checks
 
-Run these, in this order. They are the commands CI runs.
+Run these, in this order. {{CHECKS_SOURCE}}
 
 ```sh
 {{CHECKS}}
