@@ -22,3 +22,5 @@ jobs:
         run: shellcheck scripts/*.sh .claude/hooks/*.sh
       - name: repo-check self-test
         run: sh scripts/repo-check.test.sh
+      - name: git guard self-test
+        run: sh scripts/guard.test.sh

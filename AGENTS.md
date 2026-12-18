@@ -1,4 +1,4 @@
-# home-repo-starter
+# devhome-repo
 
 A public starter kit for Matt Pocock's home repo pattern. People point their agent at this repo and it follows `SETUP.md`.
 

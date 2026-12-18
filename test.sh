@@ -34,17 +34,25 @@ chmod +x "$h/.claude/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
 git init -q -b main "$h"; git -C "$h" add -A
 git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up home repo'
 
-# The git guard: blocks destructive commands, allows normal ones, lets one approved command through.
-hook="$h/.claude/hooks/block-dangerous-git.sh"
-guard() { printf '{"tool_input":{"command":"%s"}}' "$1" | "$hook" 2>/dev/null; }
-for c in 'git push --force' 'git push -f origin main' 'git push origin +main' 'git -C x reset --hard' \
-         'git clean -fd' 'git branch -D x' 'git worktree remove --force x' 'git checkout .' 'git restore .'; do
-  if guard "$c"; then fail "guard let through: $c"; fi
+# The git guard, from inside the new home repo (SETUP step 5.2).
+sh "$h/scripts/guard.test.sh"
+
+# Every skill is complete: SKILL.md whose name matches its folder; copies name their source and license.
+for d in "$h"/plugins/home/skills/*/; do
+  s=$(basename "$d")
+  grep -q "^name: $s\$" "$d/SKILL.md" || fail "skill $s: SKILL.md missing or name does not match"
 done
-for c in 'git push' 'git status' 'git branch -d x' 'git checkout main' 'ls'; do
-  guard "$c" || fail "guard blocked: $c"
+for s in verification-before-completion receiving-code-review tdd typescript-best-practices principle-boundary-discipline \
+         principle-make-operations-idempotent principle-test-behavior-not-implementation principle-type-system-discipline; do
+  grep -q '^source: https://github.com/.*MIT' "$h/plugins/home/skills/$s/SKILL.md" || fail "skill $s: no source and license line"
 done
-guard 'GIT_GUARD_APPROVED=1 git branch -D x' || fail "guard blocked an approved command"
+node --check "$h/plugins/home/skills/verify-site/scripts/verify.mjs" || fail "verify-site script does not parse"
+
+# Every file the rules point to exists.
+for f in $(grep -oh '`[A-Za-z/.-]*\.md`' "$h/AGENTS.md" "$h/docs/how-it-works.md" "$h/CODING-STANDARDS.md" | tr -d '`' | sort -u); do
+  case "$f" in docs/agents/*|wiki/*/*|index.md|decisions.md) continue ;; esac  # written per repo later
+  [ -e "$h/$f" ] || [ -e "$h/wiki/$f" ] || fail "referenced file missing: $f"
+done
 
 # repo-check in the fresh home repo: one pointed repo, not set up yet, must be reported.
 git init -q "$t/repos/app"

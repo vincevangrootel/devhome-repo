@@ -31,7 +31,7 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
 
 4. **Write**, in the worktree:
    - `docs/agents/issue-tracker.md`, `triage-labels.md`, `domain.md`: if Matt Pocock's skills are installed, run `/setup-matt-pocock-skills` (or follow its SKILL.md) and accept its defaults for what step 2 detected. Without them, write `issue-tracker.md` in a few lines (where issues live and the CLI to use), `domain.md` pointing at `GLOSSARY.md` and `docs/adr/`, and skip `triage-labels.md`.
-   - `docs/agents/verify.md` from `T/verify.md`: `{{CHECKS}}` is the detected commands, one per line. `{{SITE_NOTE}}` says how to start the site and which pages to check, or `No website.`
+   - `docs/agents/verify.md` from `T/verify.md`: `{{CHECKS}}` is the detected commands, one per line. For a website, `{{SITE_NOTE}}` is `T/site-block.md` filled in (start command with `{port}`, port), read by the `verify-site` skill; otherwise the line `No website.` See `HOME_REPO/docs/verification.md`.
    - `docs/agents/repo.md` from `T/repo.md`. Kind is one of site, app, library, tooling, notes. Deploy: the command, then the read-only check that confirms it, or "none". Anything in production needs staging (`CODING-STANDARDS.md`).
    - No `AGENTS.md`: create one with a title and the one-sentence purpose. Then append `T/agents-block.md` with `{{NAME}}` filled in, unless the file already points at `docs/agents/`. No `CLAUDE.md`: create it with the single line `@AGENTS.md`.
    - Keep existing files. Add what is missing, show a diff for anything else and change it only on {{OWNER}}'s yes.
@@ -40,7 +40,7 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
    - add the pointer under `## Other repos` in `AGENTS.md`: `- <name> (<one line>): "ROOT/<name>". Clone from <clone url> if missing.`
    - create `wiki/<name>/index.md` and `wiki/<name>/decisions.md` per `HOME_REPO/wiki/README.md`, filled from what you detected and {{OWNER}}'s answers (decisions stated, with today's date). Add a line to `wiki/index.md` and an entry to `wiki/log.md`.
 
-6. **Dry run** in the worktree: every command under `## Checks`, reporting each exit code; then `HOME_REPO/scripts/repo-check.sh`, keeping only lines for this repo. A failure is reported as a failure, with its output. Never weaken a check to make it pass.
+6. **Dry run** in the worktree: every command under `## Checks`, reporting each exit code; for a site, `verify-site` `launch`, `doctor`, `drive home`, `cleanup` with `--repo <worktree>`; then `HOME_REPO/scripts/repo-check.sh`, keeping only lines for this repo. A failure is reported as a failure, with its output. Never weaken a check to make it pass.
 
 7. **Commit** on both branches (`Set up docs/agents for <name>`, `Register <name>`), and stop. Report in plain words: files written, checks run with results, what {{OWNER}} decides (merge, push, any skill copies `repo-check` flags as DUPLICATE).
 

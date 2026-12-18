@@ -1,6 +1,6 @@
 # 0001. Shared skills ship as one plugin; repos carry only config
 
-Status: accepted (came with home-repo-starter).
+Status: accepted (came with devhome-repo).
 
 ## Context
 

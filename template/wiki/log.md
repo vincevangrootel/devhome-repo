@@ -1,4 +1,9 @@
-# Wiki log
+# Wiki Update Log
 
-History of the wiki itself, newest date first.
+Newest date first. One entry per change to the wiki.
 
+<!--
+## YYYY-MM-DD (short label)
+
+* **Update**: what changed, which pages.
+-->

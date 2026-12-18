@@ -27,7 +27,7 @@ For each repo touched:
 2. **Wiki.** Draft a new "Where we left off" (dated, three to five lines: the last thing done, the next step) and "Open" items for `HOME_REPO/wiki/<repo>/index.md`; close Open items this session finished. Draft one entry for `HOME_REPO/wiki/log.md`.
 3. **Git state.** In the repo and each worktree this session created: uncommitted changes, commits not pushed, branches pushed without a pull request, open pull requests and their checks (`gh pr list --author @me`, `gh pr checks`). Merged branches whose branch or worktree still exists go to cleanup.
 4. **Unfinished work.** Anything started or promised and not done, bugs found and not fixed, follow-ups {{OWNER}} mentioned. Each becomes a draft issue: repo, title, a short body (context, what is left, links), labels from the repo's `docs/agents/triage-labels.md`. Skip anything already in an open issue (`gh issue list --search`).
-5. **Claims.** Every "done", "works", "deployed" or "fixed" in this chat without a check where it runs. List each with the check that would prove it.
+5. **Claims.** Every "done", "works", "deployed" or "fixed" in this chat without a check where it runs (`HOME_REPO/docs/verification.md`: a deployed site is checked on the deployed site, not locally). List each with the check that would prove it.
 6. **Skills.** If a skill was added or changed: is its row in `HOME_REPO/docs/skills.md` current, and is the version in `plugins/home/.claude-plugin/plugin.json` bumped? Run `HOME_REPO/scripts/repo-check.sh` and keep only findings this session caused.
 7. **Memory.** Preferences, corrections or lessons from {{OWNER}} in this chat not yet in the agent's memory.
 8. **Loose ends.** Background tasks, agents and terminals this session started that are still running or waiting on {{OWNER}}.
@@ -51,7 +51,7 @@ Only the approved groups, minus any items {{OWNER}} named.
 
 - **Wiki, decisions, ADR, glossary:** on a home repo branch `claude/wrap-up-<repo>-<YYYY-MM-DD>` in a worktree at `HOME_REPO/.worktrees/claude-wrap-up-<repo>-<YYYY-MM-DD>`, one commit, then push and open a pull request. Merging stays with {{OWNER}}.
 - **Issues:** confirm the target with `gh repo view --json nameWithOwner` ({{OWNER}}'s own repo only), then create them per the repo's `docs/agents/issue-tracker.md`.
-- **Git:** commit, push, open pull requests. Delete merged branches and worktrees with `git branch -d`, `git worktree remove` and `git push origin --delete`, never forced.
+- **Git:** commit, push, open pull requests. Clean up merged branches per `HOME_REPO/docs/git-workflow.md`: first confirm each merge with `gh pr view <n> --json state` (must be `MERGED`), then `git worktree remove`, `git branch -d` and `git push origin --delete`, never forced.
 - **Memory:** save each note in the agent's memory system.
 
 ## 4. Hand over
