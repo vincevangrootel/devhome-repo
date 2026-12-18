@@ -1,44 +1,53 @@
 # Skills
 
-What every shared skill does. When you add, remove or change a skill in `plugins/home/skills/`, update its row here in the same commit, bump the version in `plugins/home/.claude-plugin/plugin.json`, and add its link in `.claude/skills/`. Then run `claude plugin marketplace update home && claude plugin update home@home` on each machine.
+What the shared skills are and where they come from. When you add, remove or change a skill in `plugins/home/skills/`, update this file in the same commit, bump the version in `plugins/home/.claude-plugin/plugin.json`, and add its link in `.claude/skills/`. Then run `claude plugin marketplace update home && claude plugin update home@home` on each machine.
 
 Outside the home repo the skills are named `home:<skill>`. Inside it they load unprefixed through `.claude/skills`, and the plugin is switched off there so nothing loads twice.
 
-**How it starts**: *auto* means the agent can load it when the task fits. *Slash only* means it runs only when you type the command (`disable-model-invocation: true`); the principles are slash only upstream, and `CODING-STANDARDS.md` tells agents to read them.
+**How it starts**: *auto* means the agent can load it when the task fits. *Slash only* means it runs only when you type the command (`disable-model-invocation: true`).
 
-## Shared skills (`plugins/home/skills/`)
-
-### Written for this setup
+## Written for this setup
 
 | Skill | What it does | How it starts |
 |---|---|---|
-| setup-repo | Onboards or repairs a repo: clone, `docs/agents/` (issue tracker, labels, domain, verify, repo facts), pointer block, wiki folder, `.worktrees` exclude, dry run of its checks. Branches only, never pushes. | slash only: `/home:setup-repo <name or URL>` |
-| wrap-up | Ends a session: decisions, wiki, git cleanup, draft issues, unproven claims, skills, memory, loose ends. Shows one plan in groups A to F, acts only on approved groups. | slash only: `/home:wrap-up` |
+| setup-repo | Onboards or repairs a repo: clone, `docs/agents/` (issue tracker, labels, domain, verify, repo facts with merge and staging choices), GitHub labels, pointer block, wiki folder, `.worktrees` exclude, dry run of its checks. Branches only, never pushes. | slash only: `/home:setup-repo <name or URL>` |
+| wrap-up | Ends a session: decisions, wiki, git cleanup, issues for loose ends, unproven claims, skills, memory, loose ends. Shows one plan in groups A to F, acts only on approved groups. | slash only: `/home:wrap-up` |
 | verify-site | Proves a website change in the running site: launches it, drives its pages in WebKit at two phone sizes and desktop, saves screenshots, reports PROVED or FAILED; `drive --url` checks the deployed site. Each repo describes itself in `docs/agents/verify.md`. Based on pstack's `create-verification-skill`. | auto, or "verify the site" |
+| repo-check | Runs `scripts/repo-check.sh`: a read-only drift check of every pointed repo and the home plugin. | auto, or "check the repos" |
 
-### Plain copies of third-party skills
+## Bundled skill sets
 
-Pinned here so every repo and every machine gets the same version, even where the full plugin is not installed. Licenses: `plugins/home/THIRD-PARTY-LICENSES.md`. Each `SKILL.md` names its source and pin in its `source:` line. To move a pin: read the new upstream version, copy it over, bump the plugin version.
+Three full skill sets ship inside the home plugin, so every repo and every machine gets them without installing anything else. They are copies of open-source work, all MIT; license texts are in `plugins/home/THIRD-PARTY-LICENSES.md`. `plugins/home/skills.sources.json` records where each set comes from and which commit was last fetched.
 
-| Skill | What it does | How it starts | Source |
+| Set | Author | Source | What it brings |
 |---|---|---|---|
-| verification-before-completion | Evidence before any "done": run the check, read the output, then claim. | auto | superpowers (Jesse Vincent) |
-| receiving-code-review | Handle review feedback: verify each point, push back when it is wrong, no performative agreement. | auto | superpowers |
-| tdd | Test-first: red, green, refactor, one behaviour at a time, through the public interface. | auto | mattpocock/skills (Matt Pocock) |
-| principle-boundary-discipline | Validate where data crosses a system boundary; trust types inside; logic in pure functions. | slash only; read per `CODING-STANDARDS.md` | pstack (Lauren Tan, "poteto") |
-| principle-make-operations-idempotent | Every state-changing step converges to the same end state however often it runs. | slash only; read per `CODING-STANDARDS.md` | pstack |
-| principle-test-behavior-not-implementation | Tests assert what callers can observe, so they survive refactors. | slash only; read per `CODING-STANDARDS.md` | pstack |
-| principle-type-system-discipline | Make illegal states unrepresentable. | slash only; read per `CODING-STANDARDS.md` | pstack |
-| typescript-best-practices | Discriminated unions, branded types, no `as`, exhaustiveness, boundary parsing. Loads for `.ts` and `.tsx`. | slash only; read per `CODING-STANDARDS.md` | pstack |
+| superpowers | Jesse Vincent | [obra/superpowers](https://github.com/obra/superpowers) | A way of working: `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `verification-before-completion` (evidence before any "done"), `receiving-code-review`, `requesting-code-review`, `using-git-worktrees`, `subagent-driven-development`. |
+| mattpocock-skills | Matt Pocock | [mattpocock/skills](https://github.com/mattpocock/skills) (engineering, productivity, misc) | Issues and domain: `setup-matt-pocock-skills`, `triage`, `to-spec`, `to-tickets`, `wayfinder`, `grill-with-docs` and `domain-modeling` (glossary and ADRs), `tdd`, `diagnosing-bugs`, `code-review`, `grilling`, `handoff`, `writing-for-agents`. |
+| pstack | Lauren Tan ("poteto") | [cursor/plugins, pstack](https://github.com/cursor/plugins/tree/main/pstack) | Principles for code (`principle-*`, read per `CODING-STANDARDS.md`), `typescript-best-practices`, `poteto-mode`, `blast-radius`, `ketchup`, `bro`, `unslop`, `create-verification-skill`, `interrogate`, `reflect`. |
 
-## Installed plugins
+Renamed because two sets use the same name (Matt's keeps the plain name): pstack's `tdd` is `pstack-tdd`, pstack's `teach` is `pstack-teach`. pstack's own `poteto-help` still says `/tdd` and `/teach`; inside this setup those open Matt's versions.
 
-Installed once per machine, never copied into repos. They update themselves; the copies above stay pinned.
+### Updating the sets
 
-| Plugin | Install | What for |
+The sets are not pinned: the goal is the latest version, checked by a person before it lands.
+
+1. `sh scripts/update-skills.sh` fetches the latest of each set into a temporary folder and prints, per skill, what is new, changed or removed, the added lines that run code, reach the network or touch secrets, and the path of the full diff. It writes nothing.
+2. The agent reads that review, looks at every flagged line and every new or changed script, and reports in plain words what changed and anything risky: scripts that download or run code, network calls, instructions to send data somewhere, to hide things from the user, or to skip checks.
+3. **We strongly recommend you double-check too**: skim the diff, open new scripts. The agent's review is a first pass, not a guarantee.
+4. Only after your yes: `sh scripts/update-skills.sh --apply <folder>`, with the folder from step 1, so exactly what was reviewed lands. Then update this file if skills were added or removed, bump the plugin version, and commit on a branch.
+
+If a set's license is no longer MIT, the script stops: decide with the user before going on.
+
+## Referenced, not included
+
+Good skills that are not bundled. Install one only if you need it, and vet it first (`CODING-STANDARDS.md`, Dependencies).
+
+| Skill | What it does | Where |
 |---|---|---|
-| mattpocock-skills | `claude plugin install mattpocock-skills@claude-plugins-official` | `setup-matt-pocock-skills` (issue tracker, labels, domain docs per repo), `grill-with-docs` (glossary and ADRs), `grilling`, `domain-modeling`, `diagnosing-bugs`, `code-review`, `writing-for-agents`, `to-spec`, `to-tickets`. |
-| superpowers | `claude plugin marketplace add obra/superpowers` then `claude plugin install superpowers@superpowers-dev` | `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `requesting-code-review`, `subagent-driven-development`. |
-| pstack | `claude plugin marketplace add cursor/plugins` then `claude plugin install pstack@cursor-plugins` | The rest of poteto's principles, `poteto-mode`, `blast-radius`, `ketchup`, `bro`, `create-verification-skill`, `interrogate`, `reflect`. |
+| impeccable | Design vocabulary for frontend work: critique, audit, polish, harden, typeset and more, against a product and design brief. Apache-2.0. | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
+| hallmark | Designs new websites and pages that look designed, not generated, with themes and a slop linter. MIT. | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) |
+| make-interfaces-feel-better | Small details that make a UI feel finished: corner radii, optical alignment, shadows, motion, type, icons. MIT. | [jakubkrehel/make-interfaces-feel-better](https://github.com/jakubkrehel/make-interfaces-feel-better) |
+
+`unslop`, `bro`, `ketchup` and `blast-radius` are design and review helpers too; they come inside pstack above.
 
 Before installing any other third-party plugin, skill or MCP server, check who maintains it, what it runs, and what it can reach (`CODING-STANDARDS.md`, Dependencies).

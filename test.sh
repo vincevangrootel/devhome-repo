@@ -7,8 +7,9 @@ t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
 fail() { echo "FAIL: $*"; exit 1; }
 
-# repo-check's own self-test.
+# The scripts' own self-tests.
 sh "$kit/template/scripts/repo-check.test.sh"
+sh "$kit/template/scripts/update-skills.test.sh"
 
 # SETUP step 4.1 and 4.2: copy the template and fill the four placeholders.
 h="$t/home"; mkdir -p "$t/repos"
@@ -19,14 +20,18 @@ grep -rl '{{' "$h" | while IFS= read -r f; do
 done
 left=$(grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' "$h" || true)
 [ -z "$left" ] || fail "placeholders left after setup: $left"
-# Only setup-repo's own run-time fields may still hold {{...}}.
-other=$(grep -rln '{{' "$h" | grep -v -e '/skills/setup-repo/' -e '/.github/' || true)
+# Only setup-repo's own run-time fields may still hold {{...}}; bundled skills are upstream text, left as is.
+src="$h/plugins/home/skills.sources.json"
+own="setup-repo wrap-up verify-site repo-check"
+bundled=$(jq -r '.sets[].skills[]' "$src")
+other=$(grep -rln '{{' "$h" | grep -v -e '/skills/setup-repo/' -e '/.github/' |
+  while IFS= read -r f; do s=$(printf '%s' "$f" | sed -n 's|.*/plugins/home/skills/\([^/]*\)/.*|\1|p'); printf '%s\n' "$bundled" | grep -qx "$s" || echo "$f"; done)
 [ -z "$other" ] || fail "unexpected {{ in: $other"
-for f in .claude/settings.json .claude-plugin/marketplace.json plugins/home/.claude-plugin/plugin.json; do
+for f in .claude/settings.json .claude-plugin/marketplace.json plugins/home/.claude-plugin/plugin.json plugins/home/skills.sources.json; do
   jq empty "$h/$f" || fail "invalid JSON: $f"
 done
 
-# SETUP step 4.5 to 4.7: link skills, executable bits, commit.
+# SETUP step 4.6, 4.8 and 4.9: link skills, executable bits, commit.
 link() { (cd "$h/.claude/skills" && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done); }
 link; link  # twice: must be safe to rerun
 [ -z "$(find "$h/plugins" -type l)" ] || fail "stray link inside plugins/"
@@ -37,14 +42,17 @@ git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up 
 # The git guard, from inside the new home repo (SETUP step 5.2).
 sh "$h/scripts/guard.test.sh"
 
-# Every skill is complete: SKILL.md whose name matches its folder; copies name their source and license.
+# Every skill is complete (SKILL.md whose name matches its folder) and is either our own or in a bundled set;
+# every bundled skill is present, and every set has its license text.
 for d in "$h"/plugins/home/skills/*/; do
   s=$(basename "$d")
-  grep -q "^name: $s\$" "$d/SKILL.md" || fail "skill $s: SKILL.md missing or name does not match"
+  grep -q "^name: \"\{0,1\}$s\"\{0,1\} *\$" "$d/SKILL.md" || fail "skill $s: SKILL.md missing or name does not match"
+  case " $own " in *" $s "*) continue ;; esac
+  printf '%s\n' "$bundled" | grep -qx "$s" || fail "skill $s: not ours and not in skills.sources.json"
 done
-for s in verification-before-completion receiving-code-review tdd typescript-best-practices principle-boundary-discipline \
-         principle-make-operations-idempotent principle-test-behavior-not-implementation principle-type-system-discipline; do
-  grep -q '^source: https://github.com/.*MIT' "$h/plugins/home/skills/$s/SKILL.md" || fail "skill $s: no source and license line"
+for s in $bundled; do [ -f "$h/plugins/home/skills/$s/SKILL.md" ] || fail "bundled skill $s missing"; done
+for set in $(jq -r '.sets[].set' "$src"); do
+  grep -A6 "^## $set\$" "$h/plugins/home/THIRD-PARTY-LICENSES.md" | grep -q '^MIT License' || fail "no MIT license text for $set"
 done
 node --check "$h/plugins/home/skills/verify-site/scripts/verify.mjs" || fail "verify-site script does not parse"
 

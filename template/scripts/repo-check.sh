@@ -1,7 +1,8 @@
 #!/bin/sh
 # Read-only drift check for every repo pointed to in the home repo's AGENTS.md,
 # and for the home plugin itself. Prints one line per finding: CODE where: detail.
-# Exit 1 if any finding. Never changes anything. No network.
+# Exit 1 if any finding. Never changes anything. The only network use is the label
+# check through gh, skipped when gh is missing or offline.
 # Overrides for tests: HOME_REPO, REPOS, PLUGINS_JSON.
 
 HOME_REPO="${HOME_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -9,6 +10,8 @@ repos_default='{{REPOS}}'  # filled in at setup; kept apart because "}" would en
 REPOS="${REPOS:-$repos_default}"
 PLUGINS_JSON="${PLUGINS_JSON:-$HOME/.claude/plugins/installed_plugins.json}"
 PLUGIN="$HOME_REPO/plugins/home"
+
+LABELS="needs-triage needs-info ready-for-agent ready-for-human wontfix"
 
 say() { printf '%s\n' "$1"; }
 
@@ -39,7 +42,7 @@ while IFS= read -r repo; do
     printf '%s' "$docs" | grep -q 'docs/agents/' || say "NO-POINTER $r: AGENTS.md has no pointer to docs/agents/"
     printf '%s' "$docs" | grep -q "wiki/$r/" || say "NO-WIKI-POINTER $r: AGENTS.md does not point to the home repo's wiki/$r/"
   fi
-  for f in issue-tracker domain verify repo; do
+  for f in issue-tracker triage-labels domain verify repo; do
     [ -f "$repo/docs/agents/$f.md" ] || say "NO-CONFIG $r: docs/agents/$f.md"
   done
   grep -qs '^\.worktrees' "$gitdir/info/exclude" || say "NO-EXCLUDE $r: .worktrees/ not in .git/info/exclude"
@@ -47,6 +50,15 @@ while IFS= read -r repo; do
   for p in index decisions; do
     [ -f "$HOME_REPO/wiki/$r/$p.md" ] || say "NO-WIKI $r: no wiki/$r/$p.md in the home repo"
   done
+  [ ! -f "$repo/docs/agents/repo.md" ] || [ -n "$(row "$repo" Merge)" ] ||
+    say "NO-MERGE $r: docs/agents/repo.md does not say who merges"
+  if command -v gh >/dev/null 2>&1 && have=$(cd "$repo" && gh label list --limit 200 --json name --jq '.[].name' 2>/dev/null); then
+# shellcheck disable=SC2016 # literal backticks or $, nothing to expand
+    want=$(sed -n 's/^| *`[^`]*` *| *`\([^`]*\)` *|.*/\1/p' "$repo/docs/agents/triage-labels.md" 2>/dev/null)
+    for l in ${want:-$LABELS}; do
+      printf '%s\n' "$have" | grep -qx "$l" || say "NO-LABEL $r: GitHub label $l missing"
+    done
+  fi
   case "$(row "$repo" Production)" in
     ""|none*) ;;
     *) case "$(row "$repo" Staging)" in ""|none*) say "NO-STAGING $r: has production but no staging in docs/agents/repo.md" ;; esac ;;

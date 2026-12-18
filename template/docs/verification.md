@@ -5,11 +5,11 @@ Nothing counts as done until it is proven where it runs. Four layers work togeth
 | Layer | What it does | Where it lives |
 |---|---|---|
 | The rule | "Done means verified": fresh proof in the same session, behaviour not internals, red first, whole suite green, UI on the real surface. | `CODING-STANDARDS.md` |
-| The habit | Evidence before any claim of "done", "fixed" or "passing": run the check, read the output, then say it. | `verification-before-completion` skill (superpowers) |
+| The habit | Evidence before any claim of "done", "fixed" or "passing": run the check, read the output, then say it. | `verification-before-completion` skill (bundled, from superpowers) |
 | Per repo | The exact commands CI runs, and for a website how to start it and which pages to drive. | `docs/agents/verify.md` in each repo, written by `/setup-repo` |
 | Websites | Launches the site, drives its pages in WebKit at two phone sizes and desktop, checks overflow, JS errors and failed requests, blocks every outside host, saves screenshots, reports PROVED or FAILED. Also drives the deployed site with `--url`. | `verify-site` skill |
 
-Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implementation` (pstack).
+Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implementation` (pstack). All three sets are bundled; see `docs/skills.md`.
 
 ## The loop for any change
 
@@ -19,6 +19,15 @@ Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implem
 4. A website: `/verify-site` (`launch`, `drive`, `cleanup`), then open the screenshots and look at them.
 5. Report with the commands, their results, and anything not verified, named as such. Never "should work".
 6. After a deploy: confirm it with a read-only check where it runs (`drive --url` for a site, or the check in `docs/agents/repo.md`), and report the result.
+
+## Look at full size before sharing
+
+Visual work (a page, a screenshot, a generated image, a PDF) is not checked until someone has looked at it at full size. A thumbnail hides cut-off text, overflow, blurry edges and a wrong page.
+
+- Open every screenshot `verify-site` saves (full-page PNGs per page, device and step label in `/tmp/verify-site/evidence/<repo>/<time>-<commit>/`, with `result.json`; see the `verify-site` skill) and zoom in on edges, the header, the menu and anything that changed.
+- For images, look at the corners and edges at 100%, not only the middle.
+- For a PDF, go through every page, not just the first.
+- Report what you looked at. Anything you could not open is "not verified", named as such.
 
 ## `docs/agents/verify.md`
 

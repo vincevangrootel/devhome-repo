@@ -10,8 +10,10 @@ How every agent moves a change from idea to the default branch, in every repo th
    ```
    `.worktrees/` is in the clone's `.git/info/exclude`, so it never shows in `git status`. Never work on the default branch directly; parallel agents each get their own worktree.
 2. **Prove it.** Run the repo's checks from `docs/agents/verify.md` (and for a site, `/verify-site`). Follow `CODING-STANDARDS.md`, "Done means verified".
-3. **Leave a trace before you stop.** Commit, push the branch, and end with one line: what changed, what is checked, what {{OWNER}} must decide. Open a pull request when the work is ready for review. The pull request says what changed, how it was proven (commands and results), and what is not verified.
-4. **{{OWNER}} decides merges.** No merge to the default branch, no push to it, no approval of a pull request without {{OWNER}}'s yes for that pull request. Do not nudge: report the state and stop. When {{OWNER}} wants it merged, they say so or merge it themselves.
+3. **Leave a trace before you stop.** Commit, push the branch, and end with one line: what changed, what is checked, what {{OWNER}} must decide. Open a pull request when the work is ready for review. The pull request says what changed, how it was proven (commands and results), what is not verified, and `Closes #<n>` for each issue it finishes (`docs/issues.md`).
+4. **Who merges.** Each repo's `docs/agents/repo.md` has a `| Merge |` row.
+   - `owner` (the default, and what a missing row means): {{OWNER}} decides merges. No merge to the default branch, no push to it, no approval of a pull request without {{OWNER}}'s yes for that pull request. Do not nudge: report the state and stop. When {{OWNER}} wants it merged, they say so or merge it themselves.
+   - `agent after checks pass`: the agent may merge its own pull request once every check in `docs/agents/verify.md` and CI passes, and for a site `verify-site` proved it. Any failing, skipped or missing check means no merge: report and stop. This is a deliberate choice {{OWNER}} makes per repo, recorded with its date in `wiki/<repo>/decisions.md`; an agent never changes the row, and suggests it only when asked.
 5. **Check the merge really landed** before any after-merge step. "Merged" in chat is not proof:
    ```sh
    gh pr view <n> --json state,mergedAt,mergeCommit
@@ -29,7 +31,7 @@ How every agent moves a change from idea to the default branch, in every repo th
 ## Why it is built this way
 
 - **Worktrees inside the clone** keep every repo's work in one place and let several agents work in one repo at once without stepping on each other (Matt Pocock's home repo pattern).
-- **The human decides merges** because the default branch is what deploys and what every other agent starts from.
+- **The human decides merges by default** because the default branch is what deploys and what every other agent starts from. Agent merge exists for repos where the checks are strong enough to trust; choosing it is the owner's call, written down, never drift.
 - **Checking the merge on GitHub** first, because "it's merged" can be wrong (a failed merge, the wrong pull request, a merge queue still running), and cleanup after a false merge deletes unmerged work.
 - **Agents delete merged branches themselves** because a merged branch is safe to drop by definition, and leftover branches and worktrees are how a setup rots. `-d` and a plain `worktree remove` refuse when it is not safe, so the git guard and git itself stop mistakes.
 

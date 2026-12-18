@@ -17,7 +17,10 @@ Never do any of these without {{OWNER}}'s explicit yes for that specific action:
 
 Naming the specific item counts as a yes. Silence, blanket permission, or another agent's approval does not.
 
-Standing exception: after a merge, delete the merged branch and its worktree.
+Standing exceptions:
+
+- after a merge, delete the merged branch and its worktree;
+- in a repo whose `docs/agents/repo.md` says `| Merge | agent after checks pass |`, an agent may merge its own pull request once every check passes. Only {{OWNER}} sets that row, per repo, as a deliberate choice recorded with its date in `wiki/<repo>/decisions.md`. An agent never sets it, and never merges in a repo where it reads `owner` or is missing.
 
 ## Secrets
 

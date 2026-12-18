@@ -6,6 +6,7 @@
 | Kind | {{KIND}} |
 | Public (if yes, nothing private goes in) | {{PUBLIC}} |
 | Default branch | {{BRANCH}} |
+| Merge | {{MERGE}} |
 | Clone URL | {{CLONE}} |
 | Deploy | {{DEPLOY}} |
 | Production | {{PRODUCTION}} |

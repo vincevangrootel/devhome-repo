@@ -1,18 +1,20 @@
 # {{HOME_NAME}}
 
-{{OWNER}}'s home repo. Start every agent session here. It holds the shared rules, the shared skills and one pointer per repo. Pattern: Matt Pocock, [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern).
+{{OWNER}}'s home repo. Start every agent session here. It holds the shared rules, the shared skills and one pointer per repo. Pattern: Matt Pocock, [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern). Plan and open decisions: `docs/plan.md`.
 
 ## House rules
 
-- {{OWNER}} is the only principal. Lead with the answer, keep it short, and verify before claiming: run the command, read the file.
+- {{OWNER}} is the only principal. Verify before claiming: run the command, read the file.
+- **Report style.** Start every report and answer with a TL;DR. Then, in plain words: what happened, what is checked (and how), what {{OWNER}} needs to decide. No padding.
 - **Hard gates.** Get {{OWNER}}'s explicit yes, per action, before you: delete anything; push or merge to a default branch; deploy; send email or messages; spend money; change access or security; make anything public or create share links; force-push. Full list and the standing exception: `GUARDRAILS.md`.
 - **Secrets** live in a password manager only. Name items by vault and title; leave `.env` and other secret files unread.
-- **Branches.** One task, one worktree, one branch, in every repo, this one included. {{OWNER}} decides merges; after a merge (checked on GitHub, not taken from chat) delete the merged branch and its worktree. Full flow: `docs/git-workflow.md`.
+- **Branches.** One task, one worktree, one branch, in every repo, this one included. {{OWNER}} decides merges, unless a repo's `docs/agents/repo.md` says `| Merge | agent after checks pass |` (only {{OWNER}} sets that). After a merge (checked on GitHub, not taken from chat) delete the merged branch and its worktree. Full flow: `docs/git-workflow.md`.
+- **Issues** hold questions, bugs and things to build, and close as soon as they can: `docs/issues.md`.
 - **Code** in any repo {{OWNER}} owns follows `CODING-STANDARDS.md`. A repo's own `AGENTS.md` may list exceptions.
 - **Done means verified.** Run the repo's checks from its `docs/agents/verify.md`, prove websites with `/verify-site`, and report results, not hopes. `docs/verification.md`.
 - **Decisions and where we left off** go in `wiki/<repo>/` (rules: `wiki/README.md`). End a session with `/wrap-up`.
-- **Skills** live in `plugins/home/skills/` (the `home` plugin, installed once per machine, loads in every repo). `.claude/skills` links to each one so they also load here. `docs/skills.md` says what each does; update it, and bump the version in `plugins/home/.claude-plugin/plugin.json`, whenever a skill changes.
-- **Repos** carry only their own config in `docs/agents/` (issue tracker, triage labels, domain, verify, repo facts). Onboard or repair a repo with `/home:setup-repo`; `scripts/repo-check.sh` reports drift.
+- **Skills** live in `plugins/home/skills/` (the `home` plugin, installed once per machine, loads in every repo): this setup's own skills plus three bundled sets (superpowers, Matt Pocock's skills, pstack). `.claude/skills` links to each one so they also load here. `docs/skills.md` says what each does and how to update the bundled sets (`scripts/update-skills.sh`, reviewed, then applied only on {{OWNER}}'s yes); update it, and bump the version in `plugins/home/.claude-plugin/plugin.json`, whenever a skill changes.
+- **Repos** carry only their own config in `docs/agents/` (issue tracker, triage labels, domain, verify, repo facts including who merges and production and staging). Each repo has its own `GLOSSARY.md` and `docs/adr/` once terms or decisions get settled (`docs/agents/domain.md`). Onboard or repair a repo with `/home:setup-repo`; `scripts/repo-check.sh` reports drift.
 
 ## Workspace
 
