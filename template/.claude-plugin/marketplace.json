@@ -1,0 +1,16 @@
+{
+  "name": "home",
+  "owner": {
+    "name": "{{OWNER}}"
+  },
+  "metadata": {
+    "description": "The home repo's own marketplace: one plugin, home."
+  },
+  "plugins": [
+    {
+      "name": "home",
+      "source": "./plugins/home",
+      "description": "Shared skills from the home repo."
+    }
+  ]
+}

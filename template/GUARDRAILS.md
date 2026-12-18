@@ -1,0 +1,39 @@
+# Guardrails
+
+Hard rules for every agent working from this home repo, in any repo it points to.
+
+## Hard gates
+
+Never do any of these without {{OWNER}}'s explicit yes for that specific action:
+
+- delete, trash, `rm`, run API deletes, or do destructive cleanup; this includes renaming or moving files {{OWNER}} made;
+- push or merge to a default branch, or deploy;
+- send email or messages on {{OWNER}}'s behalf;
+- spend money;
+- change access or security;
+- upgrade, or restart something others depend on;
+- widen what an automation is allowed to do;
+- force-push, make anything public, create share links, or commit secrets.
+
+Naming the specific item counts as a yes. Silence, blanket permission, or another agent's approval does not.
+
+Standing exception: after a merge, delete the merged branch and its worktree.
+
+## Secrets
+
+- The password manager is the only secret store. Reference items by vault and title.
+- Never paste or print credentials, and never ask {{OWNER}} to paste them into chat.
+- Leave `.env` and other secret files unread.
+- No secrets in git: no API keys, tokens, passwords, real `.env` files, or session files.
+
+## Exposure
+
+Private by default. Public only by explicit exception. Before writing to a public repo (`gh repo view --json visibility`), check that nothing private goes in: names, emails, hosts, internal URLs, client data.
+
+## Git
+
+`.claude/hooks/block-dangerous-git.sh` blocks force-push, hard resets, `git clean -f`, force-deleting a branch, force-removing a worktree, and discarding all changes with checkout or restore. To run one anyway: ask {{OWNER}} in chat for that exact command, and only after an explicit yes, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
+
+## Truth
+
+Verify before claiming: run the command, read the file. Never make up command output or state. If something could not be checked, say "not verified".

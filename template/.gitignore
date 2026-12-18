@@ -1,0 +1,4 @@
+# Machine-local Claude Code state
+.claude/settings.local.json
+.worktrees/
+.env

@@ -1,0 +1,89 @@
+#!/bin/sh
+# Read-only drift check for every repo pointed to in the home repo's AGENTS.md,
+# and for the home plugin itself. Prints one line per finding: CODE where: detail.
+# Exit 1 if any finding. Never changes anything. No network.
+# Overrides for tests: HOME_REPO, REPOS, PLUGINS_JSON.
+
+HOME_REPO="${HOME_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
+repos_default='{{REPOS}}'  # filled in at setup; kept apart because "}" would end ${...:-...}
+REPOS="${REPOS:-$repos_default}"
+PLUGINS_JSON="${PLUGINS_JSON:-$HOME/.claude/plugins/installed_plugins.json}"
+PLUGIN="$HOME_REPO/plugins/home"
+
+say() { printf '%s\n' "$1"; }
+
+# ci_check <repo> <label>: a repo with code runs CI on pull requests, or says why not.
+ci_check() {
+  [ -n "$(git -C "$1" ls-files -- '*.sh' '*.py' '*.js' '*.mjs' '*.ts' '*.tsx' '*.go' '*.rs' '*.swift' '*.rb' 2>/dev/null | head -1)" ] || return 0
+  grep -qs 'pull_request' "$1"/.github/workflows/*.yml "$1"/.github/workflows/*.yaml && return 0
+  grep -qs '^CI exception:' "$1/AGENTS.md" && return 0
+  say "NO-CI $2: has code but no CI on pull requests"
+}
+
+# row <repo> <name>: the value of a "| name | value |" row in docs/agents/repo.md.
+row() { sed -n "s/^| *$2 *| *\([^|]*[^| ]\) *|.*/\1/p" "$1/docs/agents/repo.md" 2>/dev/null | head -1; }
+
+run() {
+ci_check "$HOME_REPO" home
+
+# Every quoted "<REPOS>/<name>" path in AGENTS.md is a pointed repo.
+grep -o "\"$REPOS/[^\"]*\"" "$HOME_REPO/AGENTS.md" | tr -d '"' | grep -v '<' | sort -u |
+while IFS= read -r repo; do
+  r=$(basename "$repo")
+  gitdir=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) ||
+    { say "NO-CLONE $r: $repo"; continue; }
+  docs=$(cat "$repo/AGENTS.md" "$repo/CLAUDE.md" 2>/dev/null)
+  if [ -z "$docs" ]; then
+    say "NO-AGENTS $r: no AGENTS.md or CLAUDE.md"
+  else
+    printf '%s' "$docs" | grep -q 'docs/agents/' || say "NO-POINTER $r: AGENTS.md has no pointer to docs/agents/"
+    printf '%s' "$docs" | grep -q "wiki/$r/" || say "NO-WIKI-POINTER $r: AGENTS.md does not point to the home repo's wiki/$r/"
+  fi
+  for f in issue-tracker domain verify repo; do
+    [ -f "$repo/docs/agents/$f.md" ] || say "NO-CONFIG $r: docs/agents/$f.md"
+  done
+  grep -qs '^\.worktrees' "$gitdir/info/exclude" || say "NO-EXCLUDE $r: .worktrees/ not in .git/info/exclude"
+  ci_check "$repo" "$r"
+  for p in index decisions; do
+    [ -f "$HOME_REPO/wiki/$r/$p.md" ] || say "NO-WIKI $r: no wiki/$r/$p.md in the home repo"
+  done
+  case "$(row "$repo" Production)" in
+    ""|none*) ;;
+    *) case "$(row "$repo" Staging)" in ""|none*) say "NO-STAGING $r: has production but no staging in docs/agents/repo.md" ;; esac ;;
+  esac
+  for d in "$repo"/.claude/skills/*/; do
+    s=$(basename "$d")
+    [ -f "$d/SKILL.md" ] && [ -d "$PLUGIN/skills/$s" ] &&
+      ! grep -qs "^Own copy: $s" "$repo/AGENTS.md" &&
+      say "DUPLICATE $r/$s: the home plugin already has this skill"
+  done
+done
+
+# Each plugin skill is linked in .claude/skills so it loads inside the home repo too.
+for d in "$PLUGIN"/skills/*/; do
+  [ -d "$d" ] || continue
+  s=$(basename "$d")
+  [ -e "$HOME_REPO/.claude/skills/$s" ] || say "NO-LINK home/$s: plugin skill not linked in .claude/skills"
+done
+
+# The version moved when a skill changed, and the installed version matches this checkout.
+if git -C "$HOME_REPO" rev-parse >/dev/null 2>&1; then
+  ts=$(git -C "$HOME_REPO" log -1 --format=%ct -- plugins/home/skills)
+  tv=$(git -C "$HOME_REPO" log -1 --format=%ct -- plugins/home/.claude-plugin/plugin.json)
+  [ -n "$ts" ] && [ -n "$tv" ] && [ "$ts" -gt "$tv" ] &&
+    say "VERSION home: skills changed after the last version bump in plugin.json"
+fi
+want=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json")
+if [ -f "$PLUGINS_JSON" ]; then
+  have=$(jq -r '.plugins["home@home"][0].version // empty' "$PLUGINS_JSON")
+  if [ -z "$have" ]; then say "NOT-INSTALLED home@home on this machine"
+  elif [ "$have" != "$want" ]; then say "OLD-INSTALL home@home $have, checkout has $want"
+  fi
+fi
+}
+
+out=$(run)
+count=$(printf '%s' "$out" | grep -c .)
+[ -n "$out" ] && printf '%s\n' "$out"
+echo "== $count findings"
+[ "$count" -eq 0 ]

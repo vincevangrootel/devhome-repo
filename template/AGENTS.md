@@ -1,0 +1,30 @@
+# {{HOME_NAME}}
+
+{{OWNER}}'s home repo. Start every agent session here. It holds the shared rules, the shared skills and one pointer per repo. Pattern: Matt Pocock, [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern).
+
+## House rules
+
+- {{OWNER}} is the only principal. Lead with the answer, keep it short, and verify before claiming: run the command, read the file.
+- **Hard gates.** Get {{OWNER}}'s explicit yes, per action, before you: delete anything; push or merge to a default branch; deploy; send email or messages; spend money; change access or security; make anything public or create share links; force-push. Full list and the standing exception: `GUARDRAILS.md`.
+- **Secrets** live in a password manager only. Name items by vault and title; leave `.env` and other secret files unread.
+- **Branches.** Work on a branch in every repo, this one included. {{OWNER}} decides merges.
+- **Code** in any repo {{OWNER}} owns follows `CODING-STANDARDS.md`. A repo's own `AGENTS.md` may list exceptions.
+- **Skills** live in `plugins/home/skills/` (the `home` plugin, installed once per machine, loads in every repo). `.claude/skills` links to each one so they also load here. `docs/skills.md` says what each does; update it, and bump the version in `plugins/home/.claude-plugin/plugin.json`, whenever a skill changes.
+- **Repos** carry only their own config in `docs/agents/` (issue tracker, triage labels, domain, verify, repo facts). Onboard or repair a repo with `/home:setup-repo`; `scripts/repo-check.sh` reports drift.
+
+## Workspace
+
+Repos live in `"{{REPOS}}/<name>"`, one clone per repo, named like its remote.
+
+- Repo missing at its path: clone it there.
+- Parallel work in one repo: a git worktree inside that clone, at `.worktrees/<branch>` with `/` replaced by `-` (branch `claude/fix-x` goes in `.worktrees/claude-fix-x`). Keep `.worktrees/` out of `git status` by adding it to the clone's `.git/info/exclude`, not to `.gitignore`.
+- Before changing a repo, read its own `AGENTS.md` or `CLAUDE.md`.
+- After a merge, delete the merged branch and its worktree.
+
+Shared terms: `GLOSSARY.md`. Decisions that span repos: `docs/adr/`. Per-repo context and decisions: `wiki/<repo>/` (`index.md` to pick up again, `decisions.md` for the why). Rules: `wiki/README.md`.
+
+## Other repos
+
+<!-- One line per repo, Matt's format:
+- <name> (<what it is>): "{{REPOS}}/<name>". Clone from <clone url> if missing.
+-->

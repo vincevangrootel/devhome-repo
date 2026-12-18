@@ -1,0 +1,8 @@
+# home-repo-starter
+
+A public starter kit for Matt Pocock's home repo pattern. People point their agent at this repo and it follows `SETUP.md`.
+
+- `SETUP.md` is the runbook an agent follows to create a user's home repo. `template/` is what gets copied. `README.md` is for people.
+- If you were sent here to set up a home repo, follow `SETUP.md`, not this file.
+- Changing the kit: keep `template/` generic (no names, hosts or private tools), keep the four setup placeholders (`{{OWNER}}`, `{{HOME}}`, `{{HOME_NAME}}`, `{{REPOS}}`) listed in `SETUP.md`, and run `sh test.sh` before a pull request. CI runs the same plus shellcheck.
+- Credit Matt Pocock's work where it is used; link to it rather than copying his skills.
