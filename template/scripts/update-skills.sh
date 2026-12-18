@@ -1,6 +1,7 @@
 #!/bin/sh
-# Fetch the latest third-party skill sets listed in plugins/home/skills.sources.json,
-# stage them, and show what would change. Writes nothing in the home repo.
+# Fetch the latest version of the third-party starter skills listed in
+# plugins/home/skills.sources.json (only the skills each set bundles), stage them,
+# and show what would change. Writes nothing in the home repo.
 #
 #   sh scripts/update-skills.sh                 stage and review (read-only)
 #   sh scripts/update-skills.sh --apply <stage> apply exactly what was reviewed
@@ -51,20 +52,18 @@ while [ "$i" -lt "$n" ]; do
   grep -q '^MIT License' "$lic" 2>/dev/null || die "$set: license is no longer MIT ($lic); stop and ask the user"
 # shellcheck disable=SC2016 # literal backticks or $, nothing to expand
   printf '\n## %s\n\nFrom %s, branch %s, commit %s.\n\n```\n%s\n```\n' "$set" "$repo" "$branch" "$commit" "$(cat "$lic")" >> "$stage/LICENSES.md"
+  # Only the skills this set bundles (its "skills" list); each is looked up under the set's paths.
+  # A listed skill that is gone upstream shows as removed and drops off the list.
   names=""
-  for p in $(jq -r ".sets[$i].paths[]" "$src"); do
-    for d in "$stage/src/$set/$p"/*/; do
+  for s in $(jq -r ".sets[$i].skills[]" "$src"); do
+    for p in $(jq -r ".sets[$i].paths[]" "$src"); do
+      d="$stage/src/$set/$p/$s"
       [ -f "$d/SKILL.md" ] || continue
-      s=$(basename "$d")
-      t=$(jq -r --arg s "$s" ".sets[$i].rename[\$s] // \$s" "$src")
-      [ -e "$stage/skills/$t" ] && die "two skills named $t; add a rename for $set in $src"
-      cp -R "$d" "$stage/skills/$t"
-      rm -rf "$stage/skills/$t/.git"
-      if [ "$t" != "$s" ]; then
-        sed "s/^name: *$s *\$/name: $t/" "$stage/skills/$t/SKILL.md" > "$stage/skills/$t/SKILL.md.tmp"
-        mv "$stage/skills/$t/SKILL.md.tmp" "$stage/skills/$t/SKILL.md"
-      fi
-      names="$names $t"
+      [ -e "$stage/skills/$s" ] && die "two skills named $s in the bundled sets; bundle only one of them"
+      cp -R "$d" "$stage/skills/$s"
+      rm -rf "$stage/skills/$s/.git"
+      names="$names $s"
+      break
     done
   done
   # shellcheck disable=SC2086 # names is a space-separated list on purpose
@@ -75,13 +74,6 @@ while [ "$i" -lt "$n" ]; do
   i=$((i + 1))
 done
 
-# A skill in a set must not overwrite one of the home repo's own skills.
-for d in "$stage/skills"/*/; do
-  s=$(basename "$d")
-  if [ -d "$dest/$s" ] && ! jq -e --arg s "$s" '[.sets[].skills[]?] | index($s)' "$src" >/dev/null; then
-    die "$s would overwrite the home repo's own skill; add a rename"
-  fi
-done
 for s in $(jq -r '.sets[].skills[]?' "$src"); do if [ -d "$dest/$s" ]; then cp -R "$dest/$s" "$stage/current/$s"; fi; done
 
 (cd "$stage" && diff -ruN current skills > changes.diff) || true

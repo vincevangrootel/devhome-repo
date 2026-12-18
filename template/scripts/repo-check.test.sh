@@ -48,6 +48,13 @@ mkdir -p "$t/repos/good/.claude/skills/s1"; : > "$t/repos/good/.claude/skills/s1
 out=$(run); check 'DUPLICATE good/s1'
 printf 'Own copy: s1, changed for this repo\n' >> "$t/repos/good/AGENTS.md"; out=$(run); none 'DUPLICATE good/s1'
 
+# A starter skill whose full set is installed as a plugin is a duplicate; only for the installed set.
+printf '{"sets":[{"plugin":"fullset","skills":["s1"]},{"plugin":"other","skills":["s1"]}]}\n' > "$t/home/plugins/home/skills.sources.json"
+out=$(run); none 'DUPLICATE home/s1'
+printf '{"plugins":{"home@home":[{"version":"1.0.0"}],"fullset@market":[{"version":"2"}]}}\n' > "$t/plugins.json"
+out=$(run); check 'DUPLICATE home/s1: the fullset plugin is installed'; none 'the other plugin'
+printf '{"plugins":{"home@home":[{"version":"1.0.0"}]}}\n' > "$t/plugins.json"; rm "$t/home/plugins/home/skills.sources.json"
+
 # CI: code without a pull_request workflow, unless excepted.
 g "$t/repos/good" commit -q --allow-empty -m init
 : > "$t/repos/good/run.sh"; git -C "$t/repos/good" add run.sh

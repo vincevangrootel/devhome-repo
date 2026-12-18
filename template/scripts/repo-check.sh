@@ -71,6 +71,16 @@ while IFS= read -r repo; do
   done
 done
 
+# A starter skill whose full set is installed as its own plugin loads twice: remove the starter copy.
+if [ -f "$PLUGINS_JSON" ] && [ -f "$PLUGIN/skills.sources.json" ]; then
+  for p in $(jq -r '.sets[].plugin // empty' "$PLUGIN/skills.sources.json"); do
+    jq -e --arg p "$p" '.plugins | keys | any(startswith($p + "@"))' "$PLUGINS_JSON" >/dev/null || continue
+    for s in $(jq -r --arg p "$p" '.sets[] | select(.plugin == $p) | .skills[]' "$PLUGIN/skills.sources.json"); do
+      [ -d "$PLUGIN/skills/$s" ] && say "DUPLICATE home/$s: the $p plugin is installed; remove the starter copy"
+    done
+  done
+fi
+
 # Each plugin skill is linked in .claude/skills so it loads inside the home repo too.
 for d in "$PLUGIN"/skills/*/; do
   [ -d "$d" ] || continue

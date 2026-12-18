@@ -12,14 +12,14 @@ The pattern is **Matt Pocock's**. Read his work first, it explains the why bette
 - Video: [The Home Repo](https://www.youtube.com/watch?v=hWe-j78vNpc)
 - Skills: [mattpocock/skills](https://github.com/mattpocock/skills)
 
-Also built on, and bundled whole (all MIT, licenses in `template/plugins/home/THIRD-PARTY-LICENSES.md`):
+Also built on. A few starter skills from each ship in the home plugin (all MIT, licenses in `template/plugins/home/THIRD-PARTY-LICENSES.md`); setup offers the full sets as their own plugins:
 
 - [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock: issues, triage, specs, glossary and ADRs, `tdd`.
 - [superpowers](https://github.com/obra/superpowers) by Jesse Vincent: brainstorming, plans, debugging, verification before completion, code review.
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ("poteto"): the engineering principles and TypeScript rules; `verify-site` is based on its verification-skill approach.
 
 During setup your agent fetches the latest version of each set, shows you what it would add and anything risky in it, and applies it only after your yes.
-- The wiki follows Andrej Karpathy's LLM wiki pattern and the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format).
+- The wiki follows Andrej Karpathy's LLM wiki pattern and the [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format); staged work follows Jake Van Clief's [Interpretable Context Methodology](https://github.com/RinDig/Interpretable-Context-Methodology) (ICM, [paper](https://arxiv.org/abs/2603.16021)).
 
 This repo is an abstracted version of one person's working setup on that pattern, after several weeks of daily use with Claude Code across about twenty repos. Everything specific to that setup (its hosts, agents, private tools and repos) has been taken out.
 
@@ -58,13 +58,14 @@ my-home/                       private; start every agent session here
 ├── .github/workflows/ci.yml   shellcheck + self-tests
 ├── plugins/home/              shared skills, one plugin installed once per machine
 │   ├── THIRD-PARTY-LICENSES.md
-│   ├── skills.sources.json    where each bundled set comes from, last fetch
+│   ├── skills.sources.json    which starter skills come from which set, last fetch
 │   └── skills/
 │       ├── setup-repo/        onboard or repair a repo
 │       ├── wrap-up/           end a session cleanly
 │       ├── verify-site/       prove a website change in a real browser engine
 │       ├── repo-check/        run the drift check
-│       └── ...                the bundled sets: superpowers, Matt Pocock's skills, pstack
+│       ├── vet-before-use/    security check before installing anything third-party
+│       └── ...                starter skills from superpowers, Matt Pocock's skills, pstack
 ├── docs/
 │   ├── how-it-works.md        the tour: every piece and why, day-to-day commands
 │   ├── git-workflow.md        branch, review, merge, check, delete
@@ -76,7 +77,7 @@ my-home/                       private; start every agent session here
 ├── wiki/                      per repo: where we left off, and why it is this way
 └── scripts/
     ├── repo-check.sh          read-only drift check across all repos
-    ├── update-skills.sh       fetch the latest bundled skills, review, apply on yes
+    ├── update-skills.sh       fetch the latest starter skills, review, apply on yes
     ├── repo-check.test.sh, update-skills.test.sh
     └── guard.test.sh
 ```
@@ -91,7 +92,7 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 
 **3. Verification** (`docs/verification.md`). Done means verified: fresh proof in the same session, red before green, the whole suite, UI on the real surface. Each repo's `docs/agents/verify.md` lists the exact checks CI runs. Websites are proven with `verify-site`, which drives the pages in WebKit at two phone sizes and desktop, blocks every outside host, saves screenshots and reports PROVED or FAILED, locally or against the deployed URL.
 
-**4. The wiki** (`wiki/README.md`). One folder per repo: `index.md` (status, where we left off, what's open) and `decisions.md` (what you decided, why, and what you rejected, with a "decided, don't reopen" list). It links to the repo's own files and doesn't copy them. Pages follow OKF v0.3 headers with a human review state.
+**4. The wiki** (`wiki/README.md`). One folder per repo: `index.md` (status, where we left off, what's open) and `decisions.md` (what you decided, why, and what you rejected, with a "decided, don't reopen" list). It links to the repo's own files and doesn't copy them. Pages follow OKF v0.3 headers with a human review state. Work that runs in stages uses ICM: numbered stage folders, a short contract per stage, and outputs you can edit between stages.
 
 **5. Issues** (`docs/issues.md`). Questions, bugs and things to build are issues with Matt's five triage labels, created per repo by `/home:setup-repo`. They flow: few open, closed fast with a comment, closed by the pull request that finishes them.
 
@@ -102,7 +103,7 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 | Addition | Why |
 |---|---|
 | Shared skills as one plugin | Skills in `.claude/skills/` only load where the session started. A plugin installed once per machine loads in every repo and worktree, and stays versioned in git. |
-| Bundled skill sets, updated on review | superpowers, pstack and Matt's skills are the same on every machine and every repo. Updates are fetched, reviewed for risk and applied only on your yes. |
+| Starter skills, updated on review | About 20 skills from this kit, superpowers, pstack and Matt's skills, so you can work from the first session. Updates are fetched, reviewed for risk and applied only on your yes. The full sets install as their own plugins, and their starter copies then come out. |
 | Guardrails + git hook | A short list of actions that need your yes, enforced where it matters. |
 | Git workflow with self-cleanup | Parallel agents without collisions, and no rot from old branches. |
 | Verification set-up | Rule, habit, per-repo checks and a website driver, in one system. |
@@ -112,7 +113,7 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 
 ## Other agents
 
-`AGENTS.md`, the guardrails, the standards, the docs, `docs/agents/` and the wiki are plain Markdown and work with any agent that reads `AGENTS.md` (Codex, Copilot, Gemini CLI, Cursor and others). The plugin, the hook and the `/` commands are Claude Code features. With another agent, point it at the skill files directly (`plugins/home/skills/<name>/SKILL.md`) which includes the bundled sets.
+`AGENTS.md`, the guardrails, the standards, the docs, `docs/agents/` and the wiki are plain Markdown and work with any agent that reads `AGENTS.md` (Codex, Copilot, Gemini CLI, Cursor and others). The plugin, the hook and the `/` commands are Claude Code features. With another agent, point it at the skill files directly (`plugins/home/skills/<name>/SKILL.md`), which includes the starter skills.
 
 ## Requirements
 
@@ -131,4 +132,4 @@ There's no update channel into your home repo, on purpose: once it's set up, it'
 
 ## License
 
-MIT, see `LICENSE`. The bundled skill sets keep their own MIT licenses (`template/plugins/home/THIRD-PARTY-LICENSES.md`).
+MIT, see `LICENSE`. The starter skills keep their own MIT licenses (`template/plugins/home/THIRD-PARTY-LICENSES.md`).

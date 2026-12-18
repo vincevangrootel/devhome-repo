@@ -1,6 +1,6 @@
 # Wiki
 
-{{OWNER}}'s working knowledge about their repos: what each one is, where we left off, and the decisions behind it. It follows Andrej Karpathy's LLM wiki pattern (agents write and keep the pages, the human supplies sources and decisions and reviews), and its files follow the Open Knowledge Format (OKF) v0.3: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md. This README has no OKF header, so it is not a page.
+{{OWNER}}'s working knowledge about their repos: what each one is, where we left off, and the decisions behind it. It follows Andrej Karpathy's LLM wiki pattern (agents write and keep the pages, the human supplies sources and decisions and reviews), and its files follow the Open Knowledge Format (OKF) v0.3: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md. Work that runs in stages follows the Interpretable Context Methodology (ICM), see "Staged work" below. This README has no OKF header, so it is not a page.
 
 ## The idea: one folder per repo
 
@@ -26,6 +26,20 @@ Stays out:
 
 - A repo's setup and code-level docs: they live in that repo.
 - Secrets of any kind (see `GUARDRAILS.md`). People's email addresses and the like stay in the system that holds them, not here.
+
+## Staged work: ICM
+
+Some work runs as a fixed series of steps with a person checking in between: research, then a draft, then a review; or discover, assess, change, verify. For that, use the Interpretable Context Methodology (ICM) by Jake Van Clief: the folder layout itself is the workflow, so one agent can run it without any orchestration code. Paper: https://arxiv.org/abs/2603.16021 (Van Clief and McDermott, 2026). Reference repo, MIT: https://github.com/RinDig/Interpretable-Context-Methodology.
+
+In short:
+
+- **Numbered stage folders.** `01-research/`, `02-draft/`, `03-review/`: the number is the order, and each folder does one job.
+- **A contract per stage.** Each stage folder has a short `CONTEXT.md`: what it reads, what it does, what it writes. One file at the top routes the agent to the right stage.
+- **Outputs a person can edit.** Each stage writes plain files to its `output/` folder. The next stage reads them as they are, so whatever {{OWNER}} changed there in between is what the agent works from.
+- **Load only the current stage.** The agent reads the top file, the routing file and the one stage contract, then only the references and inputs that contract names. Not the whole workspace.
+- **Set up once, run many times.** Stable rules (voice, style, conventions) sit in reference folders configured once; each run only adds new inputs and outputs.
+
+Where it lives: a staged workflow is part of the repo that does the work (or a repo of its own), not of this wiki. The repo's wiki folder records why it is staged this way, in `decisions.md`, and links to the stage folders from `index.md`, as for any other setup ("link, don't copy").
 
 ## Layout
 

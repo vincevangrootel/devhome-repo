@@ -5,11 +5,11 @@ Nothing counts as done until it is proven where it runs. Four layers work togeth
 | Layer | What it does | Where it lives |
 |---|---|---|
 | The rule | "Done means verified": fresh proof in the same session, behaviour not internals, red first, whole suite green, UI on the real surface. | `CODING-STANDARDS.md` |
-| The habit | Evidence before any claim of "done", "fixed" or "passing": run the check, read the output, then say it. | `verification-before-completion` skill (bundled, from superpowers) |
+| The habit | Evidence before any claim of "done", "fixed" or "passing": run the check, read the output, then say it. | `verification-before-completion` skill (starter skill, from superpowers) |
 | Per repo | The exact commands CI runs, and for a website how to start it and which pages to drive. | `docs/agents/verify.md` in each repo, written by `/setup-repo` |
 | Websites | Launches the site, drives its pages in WebKit at two phone sizes and desktop, checks overflow, JS errors and failed requests, blocks every outside host, saves screenshots, reports PROVED or FAILED. Also drives the deployed site with `--url`. | `verify-site` skill |
 
-Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implementation` (pstack). All three sets are bundled; see `docs/skills.md`.
+Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implementation` (pstack). Both are starter skills; see `docs/skills.md`.
 
 ## The loop for any change
 
