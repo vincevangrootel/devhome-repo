@@ -22,7 +22,7 @@ left=$(grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' "$h" || true)
 [ -z "$left" ] || fail "placeholders left after setup: $left"
 # Only setup-repo's own run-time fields may still hold {{...}}; bundled skills are upstream text, left as is.
 src="$h/plugins/home/skills.sources.json"
-own="setup-repo wrap-up verify-site repo-check"
+own="setup-repo wrap-up verify-site repo-check vet-before-use"
 bundled=$(jq -r '.sets[].skills[]' "$src")
 other=$(grep -rln '{{' "$h" | grep -v -e '/skills/setup-repo/' -e '/.github/' |
   while IFS= read -r f; do s=$(printf '%s' "$f" | sed -n 's|.*/plugins/home/skills/\([^/]*\)/.*|\1|p'); printf '%s\n' "$bundled" | grep -qx "$s" || echo "$f"; done)
