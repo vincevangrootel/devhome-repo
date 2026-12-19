@@ -22,13 +22,13 @@ A small set of open-source skills ships inside the devhome plugin, so you can st
 
 | Set | Author | Source | Starter skills |
 |---|---|---|---|
-| superpowers | Jesse Vincent | [obra/superpowers](https://github.com/obra/superpowers) | `verification-before-completion` (evidence before any "done"), `receiving-code-review`, `systematic-debugging`, `brainstorming`, `writing-plans` |
+| superpowers | Jesse Vincent | [obra/superpowers](https://github.com/obra/superpowers) | `verification-before-completion` (evidence before any "done"), `receiving-code-review`, `systematic-debugging`, `brainstorming`, `writing-plans`, `writing-skills` (write a skill test-first: watch an agent fail without it, then check it works with it) |
 | mattpocock-skills | Matt Pocock | [mattpocock/skills](https://github.com/mattpocock/skills) | `tdd`, `setup-matt-pocock-skills`, `triage`, `grill-with-docs`, `domain-modeling` (glossary and ADRs), `grilling`, `codebase-design` |
 | pstack | Lauren Tan ("poteto") | [cursor/plugins, pstack](https://github.com/cursor/plugins/tree/main/pstack) | `principle-boundary-discipline`, `principle-make-operations-idempotent`, `principle-test-behavior-not-implementation`, `principle-type-system-discipline` (read per `CODING-STANDARDS.md`), `typescript-best-practices` |
 
 Copies are never edited: an update replaces them with the upstream text.
 
-**Why these.** They are the ones the rest of the setup leans on: verification and code review (`docs/verification.md`), issues and labels (`docs/issues.md`), glossaries per repo, test-first work, and the code principles. `grilling` and `codebase-design` are in because `grill-with-docs`, `triage` and `tdd` call them. `writing-plans` is in because `brainstorming` ends by calling it.
+**Why these.** They are the ones the rest of the setup leans on: verification and code review (`docs/verification.md`), issues and labels (`docs/issues.md`), glossaries per repo, test-first work, and the code principles. `grilling` and `codebase-design` are in because `grill-with-docs`, `triage` and `tdd` call them. `writing-plans` is in because `brainstorming` ends by calling it. `writing-skills` is in so skills you write yourself get tested, not just written (see Reviewing skills below).
 
 **What needs the full plugin.** Some starter skills mention skills that are not bundled:
 
@@ -52,6 +52,14 @@ Vet a plugin before installing it (the `vet-before-use` skill).
 **When you install one, remove its starter copies** from `plugins/devhome/skills/`, on a branch, so the same skill does not load twice: delete the folders the set lists in `skills.sources.json`, empty that set's `skills` list, remove their links in `.claude/skills`, update the table above, bump the plugin version and commit. `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE devhome/<skill>`.
 
 **Same name in two plugins.** Plugin skills are named after their plugin (`pstack:tdd`, `mattpocock-skills:tdd`), so nothing collides. The full pstack and Matt sets share two names, `tdd` and `teach`, and superpowers has a third test-first skill, `test-driven-development`. When more than one is installed, pick the one you prefer for each and write it in the home `AGENTS.md` (under Skills, for example "Test-first work: `mattpocock-skills:tdd`"). You can then disable the skills you do not use.
+
+## Reviewing skills
+
+One check per kind of skill:
+
+- **A skill you write or change**: use `writing-skills`. It tests a skill like code: give a subagent the task without the skill and note what goes wrong, write the skill, run the task again and check the agent now gets it right. A skill that was never tested this way is a draft.
+- **A third-party skill, plugin or MCP server, before you install it**: `vet-before-use`.
+- **Starter skill updates**: `scripts/update-skills.sh` shows every change and its risky lines, and applies nothing without your yes (below).
 
 ## Updating the starter skills
 

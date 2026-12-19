@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## mattpocock-skills
 
-From https://github.com/mattpocock/skills.git, branch main, commit 349eb107553f051004ac8fb48323ba4e0e804193.
+From https://github.com/mattpocock/skills.git, branch main, commit 6634aff3416b6cd9cc6ac825ab68349096ff35eb.
 
 ```
 MIT License
@@ -60,7 +60,7 @@ SOFTWARE.
 
 ## pstack
 
-From https://github.com/cursor/plugins.git, branch main, commit 6ddd43568b1b1629fa4a51a7e834324e8fae88eb.
+From https://github.com/cursor/plugins.git, branch main, commit 37a77f767cd0a409a746e00bff005f6a9166d218.
 
 ```
 MIT License

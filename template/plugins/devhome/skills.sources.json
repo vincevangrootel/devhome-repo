@@ -15,10 +15,11 @@
         "receiving-code-review",
         "systematic-debugging",
         "brainstorming",
-        "writing-plans"
+        "writing-plans",
+        "writing-skills"
       ],
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
-      "fetched": "2026-12-18",
+      "fetched": "2026-12-19",
       "plugin": "superpowers"
     },
     {
@@ -41,8 +42,8 @@
         "grilling",
         "codebase-design"
       ],
-      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
-      "fetched": "2026-12-18",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "fetched": "2026-12-19",
       "plugin": "mattpocock-skills"
     },
     {
@@ -61,8 +62,8 @@
         "principle-type-system-discipline",
         "typescript-best-practices"
       ],
-      "commit": "6ddd43568b1b1629fa4a51a7e834324e8fae88eb",
-      "fetched": "2026-12-18",
+      "commit": "37a77f767cd0a409a746e00bff005f6a9166d218",
+      "fetched": "2026-12-19",
       "plugin": "pstack"
     }
   ]
