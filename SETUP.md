@@ -8,17 +8,19 @@ Instructions for the agent. The user pointed you here to get a home repo like th
 - Ask decisions in numbered rounds, each with a recommended answer, phrased so "yes" accepts it.
 - **Read-only until the user approves the plan in step 3.**
 - Leave `.env` and other secret files unread.
-- Never push, delete, or make anything public. Removing copies from child repos happens on a new local branch in each child repo, and the user pushes.
+- Never push, delete, or make anything public. One exception: a branch this setup created, once merged, is deleted with `git branch -d`. Removing copies from child repos happens on a new local branch in each child repo, and the user pushes.
 - **Explain as you go.** The user should understand their setup when you finish, not just have it. Each time you create a piece, say in one or two plain sentences what it is and why it is there. `template/docs/how-it-works.md` is the script for this.
 - Write plainly: short sentences, no padding.
 
 ## Get the template
 
-If this repo is not on disk yet, clone it with exactly this command (shallow, into this folder; later steps refer to it):
+If this repo is not on disk yet, clone it with exactly this command. Do not change the folder or add a subfolder; later steps refer to this path:
 
 ```sh
 git clone --depth 1 https://github.com/vincevangrootel/devhome-repo.git "${TMPDIR:-/tmp}/devhome-repo"
 ```
+
+If the clone fails because the folder exists, check it first with `git -C "${TMPDIR:-/tmp}/devhome-repo" remote get-url origin`. If that prints this repo's URL, run `git -C "${TMPDIR:-/tmp}/devhome-repo" pull` and use it. Otherwise stop and ask the user. Never report that the folder exists without having run that check.
 
 `KIT` below is that folder. Read `KIT/README.md` and `KIT/template/docs/how-it-works.md` before you start.
 
@@ -67,7 +69,7 @@ Settle open items in more rounds. **Stop here until the user says yes.**
 
 Tell the user what each piece is as you create it (ground rules, "Explain as you go").
 
-1. **Create the home repo** at the agreed place: copy everything in `KIT/template/` (hidden files too) and run `git init -b main`.
+1. **Create the home repo** at the agreed place: copy everything in `KIT/template/` (hidden files too) and run `git init -b main`. Then keep worktrees out of `git status` the way `docs/git-workflow.md` says, in `.git/info/exclude` (not `.gitignore`): `echo ".worktrees/" >> .git/info/exclude`.
 2. **Fill the placeholders** in every copied file:
 
    | Placeholder | Value |
@@ -112,7 +114,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    1. Explain: the full plugin already has that set's starter skills, so the copies in the devhome plugin come out; plugin skills are named after their plugin (`pstack:tdd`, `mattpocock-skills:tdd`), so nothing else collides.
    2. On their yes, on a new branch `devhome/remove-starter-<set>`: delete the folders that set lists in `plugins/devhome/skills.sources.json`, empty its `skills` list, remove the dead links in `.claude/skills`, update the Starter skills table in `docs/skills.md`, bump the version in `plugins/devhome/.claude-plugin/plugin.json`, and commit. Skill names in `CODING-STANDARDS.md` and `docs/` stay as they are: the agent finds a skill by its name in whichever plugin holds it.
    3. If both pstack and mattpocock-skills are installed, ask which they prefer for test-first work (`pstack:tdd`, `mattpocock-skills:tdd`, or superpowers' `test-driven-development` if that is installed too) and for `teach` (`pstack:teach` or `mattpocock-skills:teach`). Write the answers at the end of the **Skills** bullet in the home `AGENTS.md`, for example "Test-first work: `mattpocock-skills:tdd`.", and log them in `wiki/<HOME_NAME>/decisions.md`, on the same branch. Offer to disable the ones they will not use.
-   4. Merge the branch into `main` when they say so (it is their home repo; they decide).
+   4. Merge the branch into `main` when they say so (it is their home repo; they decide). After the merge, delete the merged branch with `git branch -d devhome/remove-starter-<set>` (never `-D`; if git refuses, the branch is not merged: stop and ask).
    5. After the merges, run `claude plugin update devhome@devhome` so the installed plugin matches the bumped version (else `repo-check` reports `OLD-INSTALL`), and add one entry to `wiki/<HOME_NAME>/decisions.md` listing every set whose starter copies came out.
    `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE devhome/<skill>`.
    If a command fails, report it and go on.

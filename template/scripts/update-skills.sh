@@ -31,12 +31,14 @@ if [ "${1:-}" = --apply ]; then
      for l in *; do if [ -L "$l" ] && [ ! -e "$l" ]; then rm "$l"; fi; done
      for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done)
   fi
+  rm -rf "$stage"
   echo "applied. Next: update docs/skills.md if skills were added or removed, bump the version in plugins/devhome/.claude-plugin/plugin.json, commit."
   exit 0
 fi
 [ $# -eq 0 ] || die "usage: update-skills.sh [--apply <stage>]"
 
 stage=$(mktemp -d "${TMPDIR:-/tmp}/update-skills.XXXXXX")
+keep=0; trap '[ "$keep" = 1 ] || rm -rf "$stage"' EXIT
 mkdir "$stage/skills" "$stage/current" "$stage/src"
 cp "$src" "$stage/sources.json"
 # shellcheck disable=SC2016 # literal backticks or $, nothing to expand
@@ -96,4 +98,4 @@ echo "== lines to read first (added lines that run code, reach the network, or h
 risky=$(grep -n -E '^\+.*(curl |wget |fetch\(|https?://|eval |base64|exec\(|child_process|ssh |\.env|token|password|secret|rm -rf|chmod |\| *sh)' "$stage/changes.diff" | cut -c1-200 | head -60)
 echo "${risky:-(none)}"
 echo "== full diff: $stage/changes.diff ($(wc -l < "$stage/changes.diff" | tr -d ' ') lines)"
-if [ "$new$changed$gone" = 000 ]; then echo "Nothing to update. Nothing was written."; else echo "Nothing was written. After review and the user's yes: sh scripts/update-skills.sh --apply $stage"; fi
+if [ "$new$changed$gone" = 000 ]; then echo "Nothing to update. Nothing was written."; else keep=1; echo "Nothing was written. After review and the user's yes: sh scripts/update-skills.sh --apply $stage"; fi
