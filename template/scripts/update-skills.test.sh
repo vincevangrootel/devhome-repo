@@ -53,6 +53,10 @@ grep -q 'changed' "$h/plugins/devhome/skills/a/SKILL.md" || fail "a not updated"
 [ ! -e "$h/plugins/devhome/skills/c" ] || fail "apply fetched c, which is not bundled"
 jq -e '.sets[0].skills == ["a"]' "$h/plugins/devhome/skills.sources.json" >/dev/null || fail "removed skill b still listed"
 
+# Nothing new upstream: the review says so and leaves no stage folder behind.
+mkdir "$t/tmp"; TMPDIR="$t/tmp" sh "$h/scripts/update-skills.sh" > "$t/out" 2>&1
+has "Nothing to update"; [ -z "$(ls "$t/tmp")" ] || fail "stage folder left behind with nothing to update"
+
 # Refusal: a license that is not MIT. Nothing written.
 printf 'Some Other License\n' > "$t/up/LICENSE"; g "$t/up" commit -qam three
 before=$(snap); review || true
