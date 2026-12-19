@@ -1,6 +1,6 @@
 #!/bin/sh
 # Read-only drift check for every repo pointed to in the home repo's AGENTS.md,
-# and for the home plugin itself. Prints one line per finding: CODE where: detail.
+# and for the devhome plugin itself. Prints one line per finding: CODE where: detail.
 # Exit 1 if any finding. Never changes anything. The only network use is the label
 # check through gh, skipped when gh is missing or offline.
 # Overrides for tests: HOME_REPO, REPOS, PLUGINS_JSON.
@@ -9,7 +9,7 @@ HOME_REPO="${HOME_REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 repos_default='{{REPOS}}'  # filled in at setup; kept apart because "}" would end ${...:-...}
 REPOS="${REPOS:-$repos_default}"
 PLUGINS_JSON="${PLUGINS_JSON:-$HOME/.claude/plugins/installed_plugins.json}"
-PLUGIN="$HOME_REPO/plugins/home"
+PLUGIN="$HOME_REPO/plugins/devhome"
 
 LABELS="needs-triage needs-info ready-for-agent ready-for-human wontfix"
 
@@ -67,7 +67,7 @@ while IFS= read -r repo; do
     s=$(basename "$d")
     [ -f "$d/SKILL.md" ] && [ -d "$PLUGIN/skills/$s" ] &&
       ! grep -qs "^Own copy: $s" "$repo/AGENTS.md" &&
-      say "DUPLICATE $r/$s: the home plugin already has this skill"
+      say "DUPLICATE $r/$s: the devhome plugin already has this skill"
   done
 done
 
@@ -76,7 +76,7 @@ if [ -f "$PLUGINS_JSON" ] && [ -f "$PLUGIN/skills.sources.json" ]; then
   for p in $(jq -r '.sets[].plugin // empty' "$PLUGIN/skills.sources.json"); do
     jq -e --arg p "$p" '.plugins | keys | any(startswith($p + "@"))' "$PLUGINS_JSON" >/dev/null || continue
     for s in $(jq -r --arg p "$p" '.sets[] | select(.plugin == $p) | .skills[]' "$PLUGIN/skills.sources.json"); do
-      [ -d "$PLUGIN/skills/$s" ] && say "DUPLICATE home/$s: the $p plugin is installed; remove the starter copy"
+      [ -d "$PLUGIN/skills/$s" ] && say "DUPLICATE devhome/$s: the $p plugin is installed; remove the starter copy"
     done
   done
 fi
@@ -85,21 +85,21 @@ fi
 for d in "$PLUGIN"/skills/*/; do
   [ -d "$d" ] || continue
   s=$(basename "$d")
-  [ -e "$HOME_REPO/.claude/skills/$s" ] || say "NO-LINK home/$s: plugin skill not linked in .claude/skills"
+  [ -e "$HOME_REPO/.claude/skills/$s" ] || say "NO-LINK devhome/$s: plugin skill not linked in .claude/skills"
 done
 
 # The version moved when a skill changed, and the installed version matches this checkout.
 if git -C "$HOME_REPO" rev-parse >/dev/null 2>&1; then
-  ts=$(git -C "$HOME_REPO" log -1 --format=%ct -- plugins/home/skills)
-  tv=$(git -C "$HOME_REPO" log -1 --format=%ct -- plugins/home/.claude-plugin/plugin.json)
+  ts=$(git -C "$HOME_REPO" log -1 --format=%ct -- plugins/devhome/skills)
+  tv=$(git -C "$HOME_REPO" log -1 --format=%ct -- plugins/devhome/.claude-plugin/plugin.json)
   [ -n "$ts" ] && [ -n "$tv" ] && [ "$ts" -gt "$tv" ] &&
-    say "VERSION home: skills changed after the last version bump in plugin.json"
+    say "VERSION devhome: skills changed after the last version bump in plugin.json"
 fi
 want=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json")
 if [ -f "$PLUGINS_JSON" ]; then
-  have=$(jq -r '.plugins["home@home"][0].version // empty' "$PLUGINS_JSON")
-  if [ -z "$have" ]; then say "NOT-INSTALLED home@home on this machine"
-  elif [ "$have" != "$want" ]; then say "OLD-INSTALL home@home $have, checkout has $want"
+  have=$(jq -r '.plugins["devhome@devhome"][0].version // empty' "$PLUGINS_JSON")
+  if [ -z "$have" ]; then say "NOT-INSTALLED devhome@devhome on this machine"
+  elif [ "$have" != "$want" ]; then say "OLD-INSTALL devhome@devhome $have, checkout has $want"
   fi
 fi
 }

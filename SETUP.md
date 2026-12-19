@@ -41,17 +41,17 @@ Then ask round one:
 2. **Home repo name and place**: recommend `home`, as a sibling of the repos root (for example `~/repos` and `~/home`), not inside it.
 3. **Which repos get a pointer**: recommend every repo with a commit in the last six months; list the rest so the user can add them.
 4. **Your name**, as agents should call you in rules ("Ask Sam before..."). Recommend the first name from `git config user.name`; if that is unset, ask.
-5. **Skills**: the home plugin ships a starter set of about 20 skills, so they can start working right away: this kit's own skills plus a few from Matt Pocock's skills, Jesse Vincent's `superpowers` and Lauren Tan's (poteto's) `pstack` (`template/docs/skills.md`, Starter skills). Say in one line what each set brings, and that in step 4 you fetch the latest version of the starter skills and show them what changed before anything lands. Then offer the three full sets as their own plugins (`template/docs/skills.md`, The full plugins): recommend them, and say they update themselves. Check what is installed already: `claude plugin list`, or the keys of `~/.claude/plugins/installed_plugins.json`. Note which full plugins they have or want: for each, that set's starter copies come out of the home plugin in step 4.10, so nothing loads twice.
+5. **Skills**: the devhome plugin ships a starter set of about 20 skills, so they can start working right away: this kit's own skills plus a few from Matt Pocock's skills, Jesse Vincent's `superpowers` and Lauren Tan's (poteto's) `pstack` (`template/docs/skills.md`, Starter skills). Say in one line what each set brings, and that in step 4 you fetch the latest version of the starter skills and show them what changed before anything lands. Then offer the three full sets as their own plugins (`template/docs/skills.md`, The full plugins): recommend them, and say they update themselves. Check what is installed already: `claude plugin list`, or the keys of `~/.claude/plugins/installed_plugins.json`. Note which full plugins they have or want: for each, that set's starter copies come out of the devhome plugin in step 4.10, so nothing loads twice.
 6. **Who uses it**: personal (recommended) or a team. A team home repo keeps personal notes out of the wiki.
 
 ## Step 2. Inventory the shared material
 
 Across the chosen repos and the user-level folders (`~/.claude/skills`, `~/.claude/CLAUDE.md`, `~/.codex`, and so on), list every skill, `AGENTS.md`, `CLAUDE.md` and agent-facing doc. Put each in exactly one bucket:
 
-- **shared**: useful in more than one repo. Moves to `plugins/home/skills/` (skills) or the home repo root (docs).
+- **shared**: useful in more than one repo. Moves to `plugins/devhome/skills/` (skills) or the home repo root (docs).
 - **duplicate**: the same skill or doc in several places. One copy moves; the others are removed later.
 - **repo-specific**: true of one repo only. Stays.
-- **installed**: comes from a plugin or package. Stays installed, never copied. A copy of a skill the home plugin already ships (`template/plugins/home/skills/`, which includes the starter skills) is a duplicate.
+- **installed**: comes from a plugin or package. Stays installed, never copied. A copy of a skill the devhome plugin already ships (`template/plugins/devhome/skills/`, which includes the starter skills) is a duplicate.
 
 ## Step 3. Agree the plan
 
@@ -83,9 +83,9 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
      sed -e "s|{{OWNER}}|<name>|g" -e "s|{{HOME_NAME}}|<folder>|g" -e "s|{{HOME}}|<home path>|g" -e "s|{{REPOS}}|<repos path>|g" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
    done
    ```
-   Then `grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' .` must print nothing. Other `{{...}}` fields inside `plugins/home/skills/setup-repo/` (`{{NAME}}`, `{{CHECKS}}` and so on) are filled later by that skill, per repo; leave them. `.github/workflows/` uses GitHub's own `${{ }}`; leave it.
+   Then `grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' .` must print nothing. Other `{{...}}` fields inside `plugins/devhome/skills/setup-repo/` (`{{NAME}}`, `{{CHECKS}}` and so on) are filled later by that skill, per repo; leave them. `.github/workflows/` uses GitHub's own `${{ }}`; leave it.
 3. **Bring the starter skills up to date.** The template carries them as they were when the kit was last updated. Fetch the latest and review it before anything lands:
-   1. Explain to the user in two sentences: the starter skills are open-source skills bundled in their home plugin; you will fetch the newest version, check it, and show them what changed; nothing changes without their yes.
+   1. Explain to the user in two sentences: the starter skills are open-source skills bundled in their devhome plugin; you will fetch the newest version, check it, and show them what changed; nothing changes without their yes.
    2. Run `sh scripts/update-skills.sh` in the home repo. It writes nothing; it prints a summary per skill, the added lines that run code, reach the network or touch secrets, and the path of the full diff.
    3. Review it yourself: read every flagged line, every new or changed script, and skim the diff of every changed `SKILL.md`. Look for scripts that download or run code, network calls, instructions to send data somewhere, to hide things from the user, or to skip checks.
    4. Report to the user: how many skills are new, changed and removed, what stands out, and anything risky with the file and line. **Strongly recommend they double-check the diff themselves**, even when you found nothing: your review is a first pass.
@@ -94,10 +94,10 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
 4. **Write the pointers** under `## Other repos` in `AGENTS.md`, one line each, in Matt's format:
    `- <name> (<what it is, a few words>): "<REPOS>/<name>". Clone from <clone url> if missing.`
    Quote paths. Add a hint when a repo needs one ("Read its docs/build-brief.md first."). A repo with no remote gets `No remote yet.` in place of the clone sentence.
-5. **Move the shared material** from the step 3 table: skills into `plugins/home/skills/<name>/` with their folders intact, one row each in `docs/skills.md` with where it came from.
+5. **Move the shared material** from the step 3 table: skills into `plugins/devhome/skills/<name>/` with their folders intact, one row each in `docs/skills.md` with where it came from.
 6. **Link plugin skills** so they load inside the home repo too (the plugin is switched off there so nothing loads twice):
    ```sh
-   cd .claude/skills && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done
+   cd .claude/skills && for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done
    ```
    Safe to run again; do the same whenever a skill is added later.
 7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, starter skills and the update review result, full plugins chosen, any rule the user changed) with today's date and "Source: setup chat". Starter copies removed in step 10 are logged there, after those branches are merged. Check its line is in `wiki/index.md` (the template has it) and add a first entry to `wiki/log.md`. The other repos get their wiki folders in step 12.
@@ -106,18 +106,18 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
 10. **Install the plugin** for the user, once per machine (Claude Code). Show each command before running it:
    ```sh
    claude plugin marketplace add "<HOME>"
-   claude plugin install home@home
+   claude plugin install devhome@devhome
    ```
    Then the full plugins the user chose in round one (`docs/skills.md`, The full plugins), one at a time, each command shown first. Vet each one before installing it (the `vet-before-use` skill), unless the user has it installed already. Then, for every full plugin that is installed, now or before:
-   1. Explain: the full plugin already has that set's starter skills, so the copies in the home plugin come out; plugin skills are named after their plugin (`pstack:tdd`, `mattpocock-skills:tdd`), so nothing else collides.
-   2. On their yes, on a new branch `home/remove-starter-<set>`: delete the folders that set lists in `plugins/home/skills.sources.json`, empty its `skills` list, remove the dead links in `.claude/skills`, update the Starter skills table in `docs/skills.md`, bump the version in `plugins/home/.claude-plugin/plugin.json`, and commit. Skill names in `CODING-STANDARDS.md` and `docs/` stay as they are: the agent finds a skill by its name in whichever plugin holds it.
+   1. Explain: the full plugin already has that set's starter skills, so the copies in the devhome plugin come out; plugin skills are named after their plugin (`pstack:tdd`, `mattpocock-skills:tdd`), so nothing else collides.
+   2. On their yes, on a new branch `devhome/remove-starter-<set>`: delete the folders that set lists in `plugins/devhome/skills.sources.json`, empty its `skills` list, remove the dead links in `.claude/skills`, update the Starter skills table in `docs/skills.md`, bump the version in `plugins/devhome/.claude-plugin/plugin.json`, and commit. Skill names in `CODING-STANDARDS.md` and `docs/` stay as they are: the agent finds a skill by its name in whichever plugin holds it.
    3. If both pstack and mattpocock-skills are installed, ask which they prefer for test-first work (`pstack:tdd`, `mattpocock-skills:tdd`, or superpowers' `test-driven-development` if that is installed too) and for `teach` (`pstack:teach` or `mattpocock-skills:teach`). Write the answers at the end of the **Skills** bullet in the home `AGENTS.md`, for example "Test-first work: `mattpocock-skills:tdd`.", and log them in `wiki/<HOME_NAME>/decisions.md`, on the same branch. Offer to disable the ones they will not use.
    4. Merge the branch into `main` when they say so (it is their home repo; they decide).
-   5. After the merges, run `claude plugin update home@home` so the installed plugin matches the bumped version (else `repo-check` reports `OLD-INSTALL`), and add one entry to `wiki/<HOME_NAME>/decisions.md` listing every set whose starter copies came out.
-   `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE home/<skill>`.
+   5. After the merges, run `claude plugin update devhome@devhome` so the installed plugin matches the bumped version (else `repo-check` reports `OLD-INSTALL`), and add one entry to `wiki/<HOME_NAME>/decisions.md` listing every set whose starter copies came out.
+   `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE devhome/<skill>`.
    If a command fails, report it and go on.
-11. **Remove moved copies** from child repos only on a new local branch per repo (`home/remove-shared-copies`), one commit each. The user reviews and pushes. A copy git does not track (`git status` shows it as `??`) cannot be removed on a branch: list it in the report and leave deleting it to the user.
-12. **Onboard each repo**: tell the user to start a new session in the home repo and run `/setup-repo <name>` per repo (in the home repo the skill loads through `.claude/skills`, without the `home:` prefix; it needs a new session to load). One repo at a time: merge its `claude/register-<name>` branch into the home `main` before onboarding the next, or the wiki index edits conflict. It writes `docs/agents/` (issue tracker, triage labels, domain docs, verification, repo facts), asks per repo who merges (the user, by default) and whether production gets staging, creates the triage labels on GitHub on their yes, adds the wiki folder and the pointer block, and dry-runs the repo's checks. Suggest starting with the most active repo.
+11. **Remove moved copies** from child repos only on a new local branch per repo (`devhome/remove-shared-copies`), one commit each. The user reviews and pushes. A copy git does not track (`git status` shows it as `??`) cannot be removed on a branch: list it in the report and leave deleting it to the user.
+12. **Onboard each repo**: tell the user to start a new session in the home repo and run `/setup-repo <name>` per repo (in the home repo the skill loads through `.claude/skills`, without the `devhome:` prefix; it needs a new session to load). One repo at a time: merge its `claude/register-<name>` branch into the home `main` before onboarding the next, or the wiki index edits conflict. It writes `docs/agents/` (issue tracker, triage labels, domain docs, verification, repo facts), asks per repo who merges (the user, by default) and whether production gets staging, creates the triage labels on GitHub on their yes, adds the wiki folder and the pointer block, and dry-runs the repo's checks. Suggest starting with the most active repo.
 
 ## Step 5. Prove it
 
@@ -130,5 +130,5 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
 End with one message:
 
 1. **What was created and moved**, and what each check in step 5 printed.
-2. **The tour**: `docs/how-it-works.md`, in short: the pieces table, then the "Day to day" table, so the user knows what to say for each job. Point out the rules that matter most: they decide merges, unless they deliberately hand that to agents for a repo (`docs/git-workflow.md`); nothing counts as done without proof (`docs/verification.md`); issues flow and close fast (`docs/issues.md`); starter skills update only after a review and their yes (`docs/skills.md`); and `/wrap-up` ends a session (`/home:wrap-up` in every repo other than the home repo).
+2. **The tour**: `docs/how-it-works.md`, in short: the pieces table, then the "Day to day" table, so the user knows what to say for each job. Point out the rules that matter most: they decide merges, unless they deliberately hand that to agents for a repo (`docs/git-workflow.md`); nothing counts as done without proof (`docs/verification.md`); issues flow and close fast (`docs/issues.md`); starter skills update only after a review and their yes (`docs/skills.md`); and `/wrap-up` ends a session (`/devhome:wrap-up` in every repo other than the home repo).
 3. **What is left for them**: push the home repo to a **private** remote, review the child-repo branches, onboard the remaining repos with `/setup-repo` from the home repo, one at a time, and read `GUARDRAILS.md` and `CODING-STANDARDS.md` once to make them their own.

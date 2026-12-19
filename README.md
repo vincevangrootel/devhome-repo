@@ -12,7 +12,7 @@ The pattern is **Matt Pocock's**. Read his work first, it explains the why bette
 - Video: [The Home Repo](https://www.youtube.com/watch?v=hWe-j78vNpc)
 - Skills: [mattpocock/skills](https://github.com/mattpocock/skills)
 
-Also built on. A few starter skills from each ship in the home plugin (all MIT, licenses in `template/plugins/home/THIRD-PARTY-LICENSES.md`); setup offers the full sets as their own plugins:
+Also built on. A few starter skills from each ship in the devhome plugin (all MIT, licenses in `template/plugins/devhome/THIRD-PARTY-LICENSES.md`); setup offers the full sets as their own plugins:
 
 - [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock: issues, triage, specs, glossary and ADRs, `tdd`.
 - [superpowers](https://github.com/obra/superpowers) by Jesse Vincent: brainstorming, plans, debugging, verification before completion, code review.
@@ -51,12 +51,12 @@ my-home/                       private; start every agent session here
 ├── CODING-STANDARDS.md        one bar for every repo you own
 ├── GLOSSARY.md                your words, so agents use them
 ├── .claude/
-│   ├── settings.json          git guard hook; home plugin off here (it loads via links)
+│   ├── settings.json          git guard hook; devhome plugin off here (it loads via links)
 │   ├── hooks/block-dangerous-git.sh
 │   └── skills/                one link per plugin skill
 ├── .claude-plugin/marketplace.json
 ├── .github/workflows/ci.yml   shellcheck + self-tests
-├── plugins/home/              shared skills, one plugin installed once per machine
+├── plugins/devhome/              shared skills, one plugin installed once per machine
 │   ├── THIRD-PARTY-LICENSES.md
 │   ├── skills.sources.json    which starter skills come from which set, last fetch
 │   └── skills/
@@ -97,7 +97,7 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 
 **5. Issues** (`docs/issues.md`). Questions, bugs and things to build are issues with Matt's five triage labels, created per repo by `/setup-repo` (run from the home repo). They flow: few open, closed fast with a comment, closed by the pull request that finishes them.
 
-**6. Wrap-up** (`/wrap-up` in the home repo, `/home:wrap-up` in any other repo). Ends a session: finds decisions not logged, wiki lines out of date, branches to clean, unfinished work (drafted as issues), claims without proof, skill changes not recorded, lessons not saved and work still running. It shows one plan in groups A to F and acts only on the groups you approve.
+**6. Wrap-up** (`/wrap-up` in the home repo, `/devhome:wrap-up` in any other repo). Ends a session: finds decisions not logged, wiki lines out of date, branches to clean, unfinished work (drafted as issues), claims without proof, skill changes not recorded, lessons not saved and work still running. It shows one plan in groups A to F and acts only on the groups you approve.
 
 ## What it adds to Matt's pattern
 
@@ -114,7 +114,7 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 
 ## Other agents
 
-`AGENTS.md`, the guardrails, the standards, the docs, `docs/agents/` and the wiki are plain Markdown and work with any agent that reads `AGENTS.md` (Codex, Copilot, Gemini CLI, Cursor and others). The plugin, the hook and the `/` commands are Claude Code features. With another agent, point it at the skill files directly (`plugins/home/skills/<name>/SKILL.md`), which includes the starter skills.
+`AGENTS.md`, the guardrails, the standards, the docs, `docs/agents/` and the wiki are plain Markdown and work with any agent that reads `AGENTS.md` (Codex, Copilot, Gemini CLI, Cursor and others). The plugin, the hook and the `/` commands are Claude Code features. With another agent, point it at the skill files directly (`plugins/devhome/skills/<name>/SKILL.md`), which includes the starter skills.
 
 ## Requirements
 
@@ -133,4 +133,4 @@ There's no update channel into your home repo, on purpose: once it's set up, it'
 
 ## License
 
-MIT, see `LICENSE`. The starter skills keep their own MIT licenses (`template/plugins/home/THIRD-PARTY-LICENSES.md`).
+MIT, see `LICENSE`. The starter skills keep their own MIT licenses (`template/plugins/devhome/THIRD-PARTY-LICENSES.md`).

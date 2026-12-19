@@ -1,8 +1,8 @@
 # Skills
 
-What the shared skills are and where they come from. When you add, remove or change a skill in `plugins/home/skills/`, update this file in the same commit, bump the version in `plugins/home/.claude-plugin/plugin.json`, and add its link in `.claude/skills/`. Then run `claude plugin marketplace update home && claude plugin update home@home` on each machine.
+What the shared skills are and where they come from. When you add, remove or change a skill in `plugins/devhome/skills/`, update this file in the same commit, bump the version in `plugins/devhome/.claude-plugin/plugin.json`, and add its link in `.claude/skills/`. Then run `claude plugin marketplace update devhome && claude plugin update devhome@devhome` on each machine.
 
-Outside the home repo the skills are named `home:<skill>`. Inside it they load unprefixed through `.claude/skills`, and the plugin is switched off there so nothing loads twice.
+Outside the home repo the skills are named `devhome:<skill>`. Inside it they load unprefixed through `.claude/skills`, and the plugin is switched off there so nothing loads twice.
 
 **How it starts**: *auto* means the agent can load it when the task fits. *Slash only* means it runs only when you type the command (`disable-model-invocation: true`).
 
@@ -11,14 +11,14 @@ Outside the home repo the skills are named `home:<skill>`. Inside it they load u
 | Skill | What it does | How it starts |
 |---|---|---|
 | setup-repo | Onboards or repairs a repo: clone, `docs/agents/` (issue tracker, labels, domain, verify, repo facts with merge and staging choices), GitHub labels, pointer block, wiki folder, `.worktrees` exclude, dry run of its checks. Branches only, never pushes. | slash only, from the home repo: `/setup-repo <name or URL>` |
-| wrap-up | Ends a session: decisions, wiki, git cleanup, issues for loose ends, unproven claims, skills, memory, loose ends. Shows one plan in groups A to F, acts only on approved groups. | slash only: `/wrap-up` in the home repo, `/home:wrap-up` elsewhere |
+| wrap-up | Ends a session: decisions, wiki, git cleanup, issues for loose ends, unproven claims, skills, memory, loose ends. Shows one plan in groups A to F, acts only on approved groups. | slash only: `/wrap-up` in the home repo, `/devhome:wrap-up` elsewhere |
 | verify-site | Proves a website change in the running site: launches it, drives its pages in WebKit at two phone sizes and desktop, saves screenshots, reports PROVED or FAILED; `drive --url` checks the deployed site. Each repo describes itself in `docs/agents/verify.md`. Based on pstack's `create-verification-skill`. | auto, or "verify the site" |
-| repo-check | Runs `scripts/repo-check.sh`: a read-only drift check of every pointed repo and the home plugin. | auto, or "check the repos" |
+| repo-check | Runs `scripts/repo-check.sh`: a read-only drift check of every pointed repo and the devhome plugin. | auto, or "check the repos" |
 | vet-before-use | Security check before installing a third-party repo, skill, plugin or MCP server: provenance, dependencies, everything that leaves the machine, red flags. Same report and score every time. `update-skills.sh` reviews use it. MIT, by the kit's author. | auto, or "vet <url>" |
 
 ## Starter skills
 
-A small set of open-source skills ships inside the home plugin, so you can start working right away without installing anything else. They are copies, all MIT; license texts are in `plugins/home/THIRD-PARTY-LICENSES.md`. `plugins/home/skills.sources.json` lists, per set, which skills are bundled and which commit was last fetched.
+A small set of open-source skills ships inside the devhome plugin, so you can start working right away without installing anything else. They are copies, all MIT; license texts are in `plugins/devhome/THIRD-PARTY-LICENSES.md`. `plugins/devhome/skills.sources.json` lists, per set, which skills are bundled and which commit was last fetched.
 
 | Set | Author | Source | Starter skills |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Copies are never edited: an update replaces them with the upstream text.
 
 - `writing-plans` hands the plan to `executing-plans` or `subagent-driven-development`; `systematic-debugging` points to `test-driven-development`. Those come with the full superpowers plugin. Without it, follow the plan step by step yourself, and use Matt's `tdd` for test-first work.
 - `setup-matt-pocock-skills` mentions `wayfinder`, `to-spec`, `to-tickets` and `improve-codebase-architecture`. They come with the full mattpocock-skills plugin; the issue and label files it writes work without them.
-- superpowers skills name their siblings as `superpowers:<skill>`. Inside the home plugin the same skill is `home:<skill>`; the agent finds it by its name.
+- superpowers skills name their siblings as `superpowers:<skill>`. Inside the devhome plugin the same skill is `devhome:<skill>`; the agent finds it by its name.
 - `brainstorming` can open a local page to show sketches. That page loads the superpowers logo from primeradiant.com unless `SUPERPOWERS_DISABLE_TELEMETRY=1` (or `DISABLE_TELEMETRY=1`) is set.
 
 ## The full plugins
@@ -49,7 +49,7 @@ claude plugin marketplace add cursor/plugins && claude plugin install pstack@cur
 
 Vet a plugin before installing it (the `vet-before-use` skill).
 
-**When you install one, remove its starter copies** from `plugins/home/skills/`, on a branch, so the same skill does not load twice: delete the folders the set lists in `skills.sources.json`, empty that set's `skills` list, remove their links in `.claude/skills`, update the table above, bump the plugin version and commit. `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE home/<skill>`.
+**When you install one, remove its starter copies** from `plugins/devhome/skills/`, on a branch, so the same skill does not load twice: delete the folders the set lists in `skills.sources.json`, empty that set's `skills` list, remove their links in `.claude/skills`, update the table above, bump the plugin version and commit. `scripts/repo-check.sh` reports a starter copy left behind as `DUPLICATE devhome/<skill>`.
 
 **Same name in two plugins.** Plugin skills are named after their plugin (`pstack:tdd`, `mattpocock-skills:tdd`), so nothing collides. The full pstack and Matt sets share two names, `tdd` and `teach`, and superpowers has a third test-first skill, `test-driven-development`. When more than one is installed, pick the one you prefer for each and write it in the home `AGENTS.md` (under Skills, for example "Test-first work: `mattpocock-skills:tdd`"). You can then disable the skills you do not use.
 

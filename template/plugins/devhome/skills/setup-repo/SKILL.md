@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Set up a repo
 
-Every repo gets the same shared skills (the `home` plugin) and carries only small config in `docs/agents/`. This skill writes that config. It is safe to run again: on a repo that already has the files it fills only what is missing and shows a diff for anything it would change.
+Every repo gets the same shared skills (the `devhome` plugin) and carries only small config in `docs/agents/`. This skill writes that config. It is safe to run again: on a repo that already has the files it fills only what is missing and shows a diff for anything it would change.
 
-Run it from the home repo, where it is `/setup-repo` (the `home` plugin is off there, so `/home:setup-repo` does not exist in that repo). Onboard one repo at a time: its `claude/register-<name>` branch must be merged into the home `main` before the next repo starts, or the two wiki index edits conflict.
+Run it from the home repo, where it is `/setup-repo` (the `devhome` plugin is off there, so `/devhome:setup-repo` does not exist in that repo). Onboard one repo at a time: its `claude/register-<name>` branch must be merged into the home `main` before the next repo starts, or the two wiki index edits conflict.
 
 Talk to the user directly ("you"), not about them by name; {{OWNER}} in this file is that user.
 
@@ -59,4 +59,4 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
 
 ## Skill copies in the repo
 
-If the repo has `.claude/skills/<s>/` and the `home` plugin has a skill with the same name, `repo-check` reports `DUPLICATE`. Removing the copy is a delete, so list it and wait for {{OWNER}}. A copy that was changed for this repo on purpose stays; say so in the repo's `AGENTS.md`.
+If the repo has `.claude/skills/<s>/` and the `devhome` plugin has a skill with the same name, `repo-check` reports `DUPLICATE`. Removing the copy is a delete, so list it and wait for {{OWNER}}. A copy that was changed for this repo on purpose stays; say so in the repo's `AGENTS.md`.

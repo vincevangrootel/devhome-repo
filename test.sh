@@ -21,18 +21,18 @@ done
 left=$(grep -rn '{{OWNER}}\|{{HOME}}\|{{HOME_NAME}}\|{{REPOS}}' "$h" || true)
 [ -z "$left" ] || fail "placeholders left after setup: $left"
 # Only setup-repo's own run-time fields may still hold {{...}}; bundled skills are upstream text, left as is.
-src="$h/plugins/home/skills.sources.json"
+src="$h/plugins/devhome/skills.sources.json"
 own="setup-repo wrap-up verify-site repo-check vet-before-use"
 bundled=$(jq -r '.sets[].skills[]' "$src")
 other=$(grep -rln '{{' "$h" | grep -v -e '/skills/setup-repo/' -e '/.github/' |
-  while IFS= read -r f; do s=$(printf '%s' "$f" | sed -n 's|.*/plugins/home/skills/\([^/]*\)/.*|\1|p'); printf '%s\n' "$bundled" | grep -qx "$s" || echo "$f"; done)
+  while IFS= read -r f; do s=$(printf '%s' "$f" | sed -n 's|.*/plugins/devhome/skills/\([^/]*\)/.*|\1|p'); printf '%s\n' "$bundled" | grep -qx "$s" || echo "$f"; done)
 [ -z "$other" ] || fail "unexpected {{ in: $other"
-for f in .claude/settings.json .claude-plugin/marketplace.json plugins/home/.claude-plugin/plugin.json plugins/home/skills.sources.json; do
+for f in .claude/settings.json .claude-plugin/marketplace.json plugins/devhome/.claude-plugin/plugin.json plugins/devhome/skills.sources.json; do
   jq empty "$h/$f" || fail "invalid JSON: $f"
 done
 
 # SETUP step 4.6, 4.8 and 4.9: link skills, executable bits, commit.
-link() { (cd "$h/.claude/skills" && for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done); }
+link() { (cd "$h/.claude/skills" && for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done); }
 link; link  # twice: must be safe to rerun
 [ -z "$(find "$h/plugins" -type l)" ] || fail "stray link inside plugins/"
 chmod +x "$h/.claude/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
@@ -42,24 +42,24 @@ git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up 
 # The git guard, from inside the new home repo (SETUP step 5.2).
 sh "$h/scripts/guard.test.sh"
 
-# Docs name skills, never a path under plugins/home/skills/: starter copies disappear once their full plugin is installed.
-paths=$(grep -rn 'plugins/home/skills/[a-z<]' "$h" --include='*.md' | grep -v "^$h/plugins/home/skills/" || true)
-[ -z "$paths" ] || fail "doc points into plugins/home/skills/ (name the skill instead): $paths"
+# Docs name skills, never a path under plugins/devhome/skills/: starter copies disappear once their full plugin is installed.
+paths=$(grep -rn 'plugins/devhome/skills/[a-z<]' "$h" --include='*.md' | grep -v "^$h/plugins/devhome/skills/" || true)
+[ -z "$paths" ] || fail "doc points into plugins/devhome/skills/ (name the skill instead): $paths"
 
 # Every skill is complete (SKILL.md whose name matches its folder) and is either our own or in a bundled set;
 # every bundled skill is present, and every set has its license text.
-for d in "$h"/plugins/home/skills/*/; do
+for d in "$h"/plugins/devhome/skills/*/; do
   s=$(basename "$d")
   grep -q "^name: \"\{0,1\}$s\"\{0,1\} *\$" "$d/SKILL.md" || fail "skill $s: SKILL.md missing or name does not match"
   case " $own " in *" $s "*) continue ;; esac
   printf '%s\n' "$bundled" | grep -qx "$s" || fail "skill $s: not ours and not in skills.sources.json"
 done
-for s in $bundled; do [ -f "$h/plugins/home/skills/$s/SKILL.md" ] || fail "bundled skill $s missing"; done
+for s in $bundled; do [ -f "$h/plugins/devhome/skills/$s/SKILL.md" ] || fail "bundled skill $s missing"; done
 for set in $(jq -r '.sets[].set' "$src"); do
-  grep -A6 "^## $set\$" "$h/plugins/home/THIRD-PARTY-LICENSES.md" | grep -q '^MIT License' || fail "no MIT license text for $set"
+  grep -A6 "^## $set\$" "$h/plugins/devhome/THIRD-PARTY-LICENSES.md" | grep -q '^MIT License' || fail "no MIT license text for $set"
 done
-node --check "$h/plugins/home/skills/verify-site/scripts/verify.mjs" || fail "verify-site script does not parse"
-node "$h/plugins/home/skills/verify-site/scripts/verify.mjs" selftest --repo "$h" || fail "verify-site selftest"
+node --check "$h/plugins/devhome/skills/verify-site/scripts/verify.mjs" || fail "verify-site script does not parse"
+node "$h/plugins/devhome/skills/verify-site/scripts/verify.mjs" selftest --repo "$h" || fail "verify-site selftest"
 
 # Every file the rules point to exists.
 # shellcheck disable=SC2016 # literal backticks in the pattern, nothing to expand

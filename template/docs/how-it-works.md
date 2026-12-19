@@ -17,7 +17,7 @@ The pattern is Matt Pocock's [home repo](https://www.aihero.dev/the-home-repo-pa
 | `CODING-STANDARDS.md` | Smallest change, no hidden errors, CI everywhere, staging for production, done means verified. Points at the principle skills. | The same bar in every repo, written once. |
 | `docs/git-workflow.md` | Branch, worktree, pull request, merge (yours), check the merge on GitHub, delete branch and worktree. | Parallel agents without collisions, and no rot from old branches. |
 | `docs/verification.md` | The rule, the habit, the per-repo checks and the website driver. | "It should work" is not done. |
-| `plugins/home/` | Your shared skills as one Claude Code plugin, installed once per machine, loaded in every repo: this setup's own skills plus starter skills from superpowers, Matt Pocock and pstack. The full sets install as their own plugins. | Skills stay identical everywhere and versioned in git, instead of copied per repo. `scripts/update-skills.sh` fetches newer versions, shows what changed, and applies them only on your yes. |
+| `plugins/devhome/` | Your shared skills as one Claude Code plugin, installed once per machine, loaded in every repo: this setup's own skills plus starter skills from superpowers, Matt Pocock and pstack. The full sets install as their own plugins. | Skills stay identical everywhere and versioned in git, instead of copied per repo. `scripts/update-skills.sh` fetches newer versions, shows what changed, and applies them only on your yes. |
 | `docs/agents/` in each repo | Five small files: issue tracker, triage labels, domain docs, how to verify, repo facts (including who merges, production and staging). | The shared skills stay the same; each repo only describes itself. |
 | `docs/issues.md` | Issues hold questions, bugs and things to build, with five triage labels, and close as soon as they can. | Work flows instead of piling up. |
 | `docs/plan.md` | The plan and the open decisions. | One place to see where this is going. |
@@ -37,8 +37,8 @@ The pattern is Matt Pocock's [home repo](https://www.aihero.dev/the-home-repo-pa
 | Update the starter skills | `sh scripts/update-skills.sh`, read the review, then apply on your yes (`docs/skills.md`) |
 | Pin down a fuzzy idea | `/grill-with-docs` or `/grilling` (Matt's skills) |
 | Prove a website change | "verify the site" (`verify-site`) |
-| End a session | `/wrap-up` in the home repo, `/home:wrap-up` in any other repo |
-| Change a shared skill | Edit it in `plugins/home/skills/`, update `docs/skills.md`, bump `plugin.json`, then `claude plugin update home@home`. |
+| End a session | `/wrap-up` in the home repo, `/devhome:wrap-up` in any other repo |
+| Change a shared skill | Edit it in `plugins/devhome/skills/`, update `docs/skills.md`, bump `plugin.json`, then `claude plugin update devhome@devhome`. |
 
 ## What the agent will always ask you first
 
