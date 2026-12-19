@@ -7,11 +7,11 @@ trap 'rm -rf "$t"' EXIT
 g() { d=$1; shift; git -C "$d" -c user.name=t -c user.email=t@example.invalid "$@"; }
 
 # Home repo with one plugin skill, linked.
-mkdir -p "$t/home/plugins/home/.claude-plugin" "$t/home/plugins/home/skills/s1" "$t/home/.claude/skills" "$t/repos"
-printf '{ "version": "1.0.0" }\n' > "$t/home/plugins/home/.claude-plugin/plugin.json"
-printf -- '---\nname: s1\n---\n' > "$t/home/plugins/home/skills/s1/SKILL.md"
-ln -s ../../plugins/home/skills/s1 "$t/home/.claude/skills/s1"
-printf '{"plugins":{"home@home":[{"version":"1.0.0"}]}}\n' > "$t/plugins.json"
+mkdir -p "$t/home/plugins/devhome/.claude-plugin" "$t/home/plugins/devhome/skills/s1" "$t/home/.claude/skills" "$t/repos"
+printf '{ "version": "1.0.0" }\n' > "$t/home/plugins/devhome/.claude-plugin/plugin.json"
+printf -- '---\nname: s1\n---\n' > "$t/home/plugins/devhome/skills/s1/SKILL.md"
+ln -s ../../plugins/devhome/skills/s1 "$t/home/.claude/skills/s1"
+printf '{"plugins":{"devhome@devhome":[{"version":"1.0.0"}]}}\n' > "$t/plugins.json"
 printf -- '- bare: "%s/bare"\n- good: "%s/good"\n- example: "%s/<name>"\n' "$t/repos" "$t/repos" "$t/repos" > "$t/home/AGENTS.md"
 
 # bare: a clone with nothing set up. good: fully set up.
@@ -49,11 +49,11 @@ out=$(run); check 'DUPLICATE good/s1'
 printf 'Own copy: s1, changed for this repo\n' >> "$t/repos/good/AGENTS.md"; out=$(run); none 'DUPLICATE good/s1'
 
 # A starter skill whose full set is installed as a plugin is a duplicate; only for the installed set.
-printf '{"sets":[{"plugin":"fullset","skills":["s1"]},{"plugin":"other","skills":["s1"]}]}\n' > "$t/home/plugins/home/skills.sources.json"
-out=$(run); none 'DUPLICATE home/s1'
-printf '{"plugins":{"home@home":[{"version":"1.0.0"}],"fullset@market":[{"version":"2"}]}}\n' > "$t/plugins.json"
-out=$(run); check 'DUPLICATE home/s1: the fullset plugin is installed'; none 'the other plugin'
-printf '{"plugins":{"home@home":[{"version":"1.0.0"}]}}\n' > "$t/plugins.json"; rm "$t/home/plugins/home/skills.sources.json"
+printf '{"sets":[{"plugin":"fullset","skills":["s1"]},{"plugin":"other","skills":["s1"]}]}\n' > "$t/home/plugins/devhome/skills.sources.json"
+out=$(run); none 'DUPLICATE devhome/s1'
+printf '{"plugins":{"devhome@devhome":[{"version":"1.0.0"}],"fullset@market":[{"version":"2"}]}}\n' > "$t/plugins.json"
+out=$(run); check 'DUPLICATE devhome/s1: the fullset plugin is installed'; none 'the other plugin'
+printf '{"plugins":{"devhome@devhome":[{"version":"1.0.0"}]}}\n' > "$t/plugins.json"; rm "$t/home/plugins/devhome/skills.sources.json"
 
 # CI: code without a pull_request workflow, unless excepted.
 g "$t/repos/good" commit -q --allow-empty -m init
@@ -82,8 +82,8 @@ out=$(FAKE_LABELS="wontfix" run); check 'NO-LABEL good: GitHub label not-doing m
 : > "$t/repos/good/docs/agents/triage-labels.md"
 
 # Plugin link and install state.
-rm "$t/home/.claude/skills/s1"; out=$(run); check 'NO-LINK home/s1'
-printf '{"plugins":{"home@home":[{"version":"0.9.0"}]}}\n' > "$t/plugins.json"; out=$(run); check 'OLD-INSTALL home@home 0.9.0'
-printf '{"plugins":{}}\n' > "$t/plugins.json"; out=$(run); check 'NOT-INSTALLED home@home'
+rm "$t/home/.claude/skills/s1"; out=$(run); check 'NO-LINK devhome/s1'
+printf '{"plugins":{"devhome@devhome":[{"version":"0.9.0"}]}}\n' > "$t/plugins.json"; out=$(run); check 'OLD-INSTALL devhome@devhome 0.9.0'
+printf '{"plugins":{}}\n' > "$t/plugins.json"; out=$(run); check 'NOT-INSTALLED devhome@devhome'
 
 echo "repo-check self-test: ok"

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fetch the latest version of the third-party starter skills listed in
-# plugins/home/skills.sources.json (only the skills each set bundles), stage them,
+# plugins/devhome/skills.sources.json (only the skills each set bundles), stage them,
 # and show what would change. Writes nothing in the home repo.
 #
 #   sh scripts/update-skills.sh                 stage and review (read-only)
@@ -11,7 +11,7 @@
 # Needs git and jq. Override for tests: SOURCES (path of the sources file).
 set -eu
 home=$(cd "$(dirname "$0")/.." && pwd)
-plugin="$home/plugins/home"
+plugin="$home/plugins/devhome"
 src="${SOURCES:-$plugin/skills.sources.json}"
 dest="$plugin/skills"
 die() { echo "update-skills: $*" >&2; exit 1; }
@@ -29,9 +29,9 @@ if [ "${1:-}" = --apply ]; then
   if [ -d "$home/.claude/skills" ]; then
     (cd "$home/.claude/skills"
      for l in *; do if [ -L "$l" ] && [ ! -e "$l" ]; then rm "$l"; fi; done
-     for d in ../../plugins/home/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/home/skills/$s" "$s"; done)
+     for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done)
   fi
-  echo "applied. Next: update docs/skills.md if skills were added or removed, bump the version in plugins/home/.claude-plugin/plugin.json, commit."
+  echo "applied. Next: update docs/skills.md if skills were added or removed, bump the version in plugins/devhome/.claude-plugin/plugin.json, commit."
   exit 0
 fi
 [ $# -eq 0 ] || die "usage: update-skills.sh [--apply <stage>]"

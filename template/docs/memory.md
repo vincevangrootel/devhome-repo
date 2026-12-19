@@ -22,4 +22,4 @@ Claude Code can remember things about you between sessions. That memory lives on
 
 A memory says what was true when it was written. Before you rely on one that names a file, a command, a branch or a setting, check it still exists and still holds. When it no longer matches what you find, believe what you find, and fix or delete the note.
 
-`/wrap-up` (`/home:wrap-up` outside the home repo) proposes the memory notes a session produced (group E), using these rules.
+`/wrap-up` (`/devhome:wrap-up` outside the home repo) proposes the memory notes a session produced (group E), using these rules.

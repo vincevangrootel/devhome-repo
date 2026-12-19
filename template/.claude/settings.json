@@ -13,6 +13,6 @@
     ]
   },
   "enabledPlugins": {
-    "home@home": false
+    "devhome@devhome": false
   }
 }

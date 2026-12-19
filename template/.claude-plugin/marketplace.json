@@ -1,5 +1,5 @@
 {
-  "name": "home",
+  "name": "devhome",
   "owner": {
     "name": "{{OWNER}}"
   },
@@ -8,8 +8,8 @@
   },
   "plugins": [
     {
-      "name": "home",
-      "source": "./plugins/home",
+      "name": "devhome",
+      "source": "./plugins/devhome",
       "description": "Shared skills from the home repo."
     }
   ]

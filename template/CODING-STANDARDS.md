@@ -13,7 +13,7 @@ A starting set. Change it to fit how you work; it is yours now.
 
 ## Principles
 
-Before writing or changing code, read the ones that fit the task. Find each by its skill name: it is a starter skill in the `home` plugin or, once the full pstack plugin is installed, a skill of that plugin (`pstack:<name>`). Agents without Claude Code plugins read the skill file wherever that skill is installed. They come from pstack (Lauren Tan, MIT).
+Before writing or changing code, read the ones that fit the task. Find each by its skill name: it is a starter skill in the `devhome` plugin or, once the full pstack plugin is installed, a skill of that plugin (`pstack:<name>`). Agents without Claude Code plugins read the skill file wherever that skill is installed. They come from pstack (Lauren Tan, MIT).
 
 - `principle-boundary-discipline`: validation, error handling, adapters.
 - `principle-make-operations-idempotent`: anything that writes, retries or resumes.
@@ -61,7 +61,7 @@ Adopting a formatter in an existing repo is its own pull request that only chang
 
 ## Done means verified
 
-Based on superpowers (`verification-before-completion`), pstack (`principle-test-behavior-not-implementation`) and Matt Pocock's `tdd`, all three in the `home` plugin. How the layers fit together, and the `verify-site` skill for websites: `docs/verification.md`.
+Based on superpowers (`verification-before-completion`), pstack (`principle-test-behavior-not-implementation`) and Matt Pocock's `tdd`, all three in the `devhome` plugin. How the layers fit together, and the `verify-site` skill for websites: `docs/verification.md`.
 
 1. **Fresh proof.** Run the check in the same session as the claim and show its output and exit code. An earlier run, "should pass", or another agent saying it worked does not count. Read the diff yourself.
 2. **Behaviour, not internals.** Tests check what a user or caller can see. Expected values come from the requirement, never from the code. Mock only what is outside the repo: external APIs, time, randomness.

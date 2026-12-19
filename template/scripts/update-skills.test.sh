@@ -19,10 +19,10 @@ skill a "first"; skill b "second"; skill x "not bundled"
 g "$t/up" add -A; g "$t/up" commit -qm one
 
 # Fake home repo with one skill of its own.
-h="$t/home"; mkdir -p "$h/scripts" "$h/plugins/home/skills/mine" "$h/.claude/skills"
+h="$t/home"; mkdir -p "$h/scripts" "$h/plugins/devhome/skills/mine" "$h/.claude/skills"
 cp "$here/update-skills.sh" "$h/scripts/"
-printf -- '---\nname: mine\n---\n' > "$h/plugins/home/skills/mine/SKILL.md"
-cat > "$h/plugins/home/skills.sources.json" <<EOF
+printf -- '---\nname: mine\n---\n' > "$h/plugins/devhome/skills/mine/SKILL.md"
+cat > "$h/plugins/devhome/skills.sources.json" <<EOF
 {"sets":[{"set":"up","repo":"$t/up","branch":"main","paths":["skills"],"license_file":"LICENSE","skills":["a","b"]}]}
 EOF
 snap() { (cd "$h" && find . -type f -exec cksum {} + | sort); }
@@ -34,12 +34,12 @@ has '== 2 new, 0 changed, 0 removed'; has '^new      a'
 [ "$(snap)" = "$before" ] || fail "review run wrote into the home repo"
 
 sh "$h/scripts/update-skills.sh" --apply "$stage" > /dev/null
-[ -f "$h/plugins/home/skills/a/SKILL.md" ] && [ -f "$h/plugins/home/skills/b/SKILL.md" ] || fail "apply did not land a and b"
-[ ! -e "$h/plugins/home/skills/x" ] || fail "apply fetched x, which is not bundled"
-[ -f "$h/plugins/home/skills/mine/SKILL.md" ] || fail "apply removed an own skill"
+[ -f "$h/plugins/devhome/skills/a/SKILL.md" ] && [ -f "$h/plugins/devhome/skills/b/SKILL.md" ] || fail "apply did not land a and b"
+[ ! -e "$h/plugins/devhome/skills/x" ] || fail "apply fetched x, which is not bundled"
+[ -f "$h/plugins/devhome/skills/mine/SKILL.md" ] || fail "apply removed an own skill"
 [ -L "$h/.claude/skills/a" ] || fail "apply did not link a"
-jq -e '.sets[0].skills == ["a","b"] and (.sets[0].commit | length) == 40' "$h/plugins/home/skills.sources.json" >/dev/null || fail "sources not recorded"
-grep -q 'MIT License' "$h/plugins/home/THIRD-PARTY-LICENSES.md" || fail "license text not kept"
+jq -e '.sets[0].skills == ["a","b"] and (.sets[0].commit | length) == 40' "$h/plugins/devhome/skills.sources.json" >/dev/null || fail "sources not recorded"
+grep -q 'MIT License' "$h/plugins/devhome/THIRD-PARTY-LICENSES.md" || fail "license text not kept"
 
 # Upstream moves on: a changes, b goes, c arrives (not bundled). The review shows a and b only and writes nothing.
 skill a "first, changed"; rm -r "$t/up/skills/b"; skill c "third"
@@ -48,10 +48,10 @@ before=$(snap); review
 has '^changed  a'; has '^removed  b'; has '== 0 new, 1 changed, 1 removed'
 [ "$(snap)" = "$before" ] || fail "second review run wrote into the home repo"
 sh "$h/scripts/update-skills.sh" --apply "$stage" > /dev/null
-[ ! -e "$h/plugins/home/skills/b" ] && [ ! -e "$h/.claude/skills/b" ] || fail "removed skill b or its link is still there"
-grep -q 'changed' "$h/plugins/home/skills/a/SKILL.md" || fail "a not updated"
-[ ! -e "$h/plugins/home/skills/c" ] || fail "apply fetched c, which is not bundled"
-jq -e '.sets[0].skills == ["a"]' "$h/plugins/home/skills.sources.json" >/dev/null || fail "removed skill b still listed"
+[ ! -e "$h/plugins/devhome/skills/b" ] && [ ! -e "$h/.claude/skills/b" ] || fail "removed skill b or its link is still there"
+grep -q 'changed' "$h/plugins/devhome/skills/a/SKILL.md" || fail "a not updated"
+[ ! -e "$h/plugins/devhome/skills/c" ] || fail "apply fetched c, which is not bundled"
+jq -e '.sets[0].skills == ["a"]' "$h/plugins/devhome/skills.sources.json" >/dev/null || fail "removed skill b still listed"
 
 # Refusal: a license that is not MIT. Nothing written.
 printf 'Some Other License\n' > "$t/up/LICENSE"; g "$t/up" commit -qam three
