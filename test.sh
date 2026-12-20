@@ -71,7 +71,19 @@ grep -q 'has no {port}' "$t/vs.out" || { cat "$t/vs.out"; fail "launch without {
 kill "$held"; wait "$held" 2>/dev/null || true
 vcfg "echo boom; exit 3 # {port}" "$p"; if node "$vs" launch --repo "$site" > "$t/vs.out" 2>&1; then fail "launch of an exiting start command came up"; fi
 if ! grep -q 'exited (code 3)' "$t/vs.out" || ! grep -q boom "$t/vs.out"; then cat "$t/vs.out"; fail "launch did not report the exit and log"; fi
+vsstate=$(node -e 'console.log(require("path").join(require("os").tmpdir(),"verify-site"))')
+[ ! -e "$vsstate/$p" ] || fail "a failed launch left its state folder behind"
 node "$vs" cleanup --repo "$site" > /dev/null
+# A server on the IPv6 wildcard holds the port: launch must see it as taken and start the site on another port.
+echo 'require("http").createServer((q,r)=>r.end("site")).listen(Number(process.argv[2]),"127.0.0.1")' > "$site/server.js"
+node -e 'const s=require("http").createServer((q,r)=>r.end("squatter"));s.on("error",()=>{console.log("skip");});s.listen(0,"::",()=>console.log(s.address().port))' > "$t/port6" & held=$!
+while [ ! -s "$t/port6" ]; do sleep 0.1; done; p6=$(cat "$t/port6")
+if [ "$p6" != skip ]; then
+  vcfg "node server.js {port}" "$p6"; node "$vs" launch --repo "$site" > "$t/vs.out" 2>&1 || { cat "$t/vs.out"; fail "launch next to an IPv6 squatter failed"; }
+  grep -q "port $p6 is taken" "$t/vs.out" || { cat "$t/vs.out"; fail "launch did not see the IPv6 squatter on $p6"; }
+  node "$vs" cleanup --repo "$site" > /dev/null
+fi
+kill "$held"; wait "$held" 2>/dev/null || true
 
 # Every file the rules point to exists.
 # shellcheck disable=SC2016 # literal backticks in the pattern, nothing to expand
