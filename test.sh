@@ -62,6 +62,7 @@ node --check "$h/plugins/devhome/skills/verify-site/scripts/verify.mjs" || fail 
 node "$h/plugins/devhome/skills/verify-site/scripts/verify.mjs" selftest --repo "$h" || fail "verify-site selftest"
 # verify-site launch fails fast: a start command without {port} on a taken port, and a start command that exits.
 vs="$h/plugins/devhome/skills/verify-site/scripts/verify.mjs"; site="$t/site"; mkdir -p "$site/docs/agents"; git init -q "$site"; git -C "$site" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m init
+# shellcheck disable=SC2016 # literal backticks, nothing to expand
 vcfg() { printf '```json\n{"start": "%s", "port": %s, "pages": {"home": "/"}}\n```\n' "$1" "$2" > "$site/docs/agents/verify.md"; }
 node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>console.log(s.address().port))' > "$t/port" & held=$!
 while [ ! -s "$t/port" ]; do sleep 0.1; done; p=$(cat "$t/port")
@@ -69,7 +70,7 @@ vcfg "node server.js" "$p"; if node "$vs" launch --repo "$site" > "$t/vs.out" 2>
 grep -q 'has no {port}' "$t/vs.out" || { cat "$t/vs.out"; fail "launch without {port}: no clear message"; }
 kill "$held"; wait "$held" 2>/dev/null || true
 vcfg "echo boom; exit 3 # {port}" "$p"; if node "$vs" launch --repo "$site" > "$t/vs.out" 2>&1; then fail "launch of an exiting start command came up"; fi
-grep -q 'exited (code 3)' "$t/vs.out" && grep -q boom "$t/vs.out" || { cat "$t/vs.out"; fail "launch did not report the exit and log"; }
+if ! grep -q 'exited (code 3)' "$t/vs.out" || ! grep -q boom "$t/vs.out"; then cat "$t/vs.out"; fail "launch did not report the exit and log"; fi
 node "$vs" cleanup --repo "$site" > /dev/null
 
 # Every file the rules point to exists.
