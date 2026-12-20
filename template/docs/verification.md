@@ -17,8 +17,9 @@ Test-first work uses `tdd` (Matt Pocock) and `principle-test-behavior-not-implem
 2. Fixing a bug: write or run the check first and watch it FAIL for the right reason. A check you have never seen fail proves nothing.
 3. Make the change. Run every command under `## Checks` and read each exit code.
 4. A website: `/verify-site` (`launch`, `drive`, `cleanup`), then open the screenshots and look at them.
-5. Report with the commands, their results, and anything not verified, named as such. Never "should work".
-6. After a deploy: confirm it with a read-only check where it runs (`drive --url` for a site, or the check in `docs/agents/repo.md`), and report the result.
+5. A change that touches a trust boundary (login, permissions, input from outside, secrets, payments): if `security-audit` is installed (`docs/skills.md`), run its diff review on the branch and handle its findings before asking for the merge.
+6. Report with the commands, their results, and anything not verified, named as such. Never "should work".
+7. After a deploy: confirm it with a read-only check where it runs (`drive --url` for a site, or the check in `docs/agents/repo.md`), and report the result.
 
 ## Look at full size before sharing
 

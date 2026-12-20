@@ -81,6 +81,9 @@ Good skills that are not bundled. Install one only if you need it, and vet it fi
 | impeccable | Design vocabulary for frontend work: critique, audit, polish, harden, typeset and more, against a product and design brief. Apache-2.0. | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
 | hallmark | Designs new websites and pages that look designed, not generated, with themes and a slop linter. MIT. | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) |
 | make-interfaces-feel-better | Small details that make a UI feel finished: corner radii, optical alignment, shadows, motion, type, icons. MIT. | [jakubkrehel/make-interfaces-feel-better](https://github.com/jakubkrehel/make-interfaces-feel-better) |
+| security-audit | Turns the agent into a security auditor, by Cloudflare: a diff review of one change (one agent), a full audit of a codebase with an independent second check of every finding, or a deeper six-phase audit. Works in Claude Code, Codex, Copilot and others. MIT. | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
+
+**security-audit, before you install it.** A full audit is costly: its README puts a medium repository at 1 to 2.5 hours and $17 to $51 in model use, and the six-phase audit at 120 to 150 agents. A diff review is one agent. The skill reads code you may not trust, with an agent that can run commands as you, so Cloudflare expects you to run audits in a throwaway container or VM (its `containers/README.md`). Install it the way its README says: copy the skill folder into your agent's skills folder (`~/.claude/skills/` for Claude Code), do not link it, and update by pulling and copying again; `update-skills.sh` does not manage it. It asks before it starts agents and before any network request (advisories from OSV, public package registries).
 
 `unslop`, `bro`, `ketchup` and `blast-radius` are design and review helpers too; they come with the full pstack plugin.
 
