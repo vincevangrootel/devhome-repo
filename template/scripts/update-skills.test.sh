@@ -57,6 +57,11 @@ jq -e '.sets[0].skills == ["a"]' "$h/plugins/devhome/skills.sources.json" >/dev/
 mkdir "$t/tmp"; TMPDIR="$t/tmp" sh "$h/scripts/update-skills.sh" > "$t/out" 2>&1
 has "Nothing to update"; [ -z "$(ls "$t/tmp")" ] || fail "stage folder left behind with nothing to update"
 
+# Every set emptied (all starter copies removed for full plugins): still nothing to update, no stage left.
+jq '.sets[0].skills = []' "$h/plugins/devhome/skills.sources.json" > "$t/s.json" && mv "$t/s.json" "$h/plugins/devhome/skills.sources.json"
+rm -rf "$t/tmp"; mkdir "$t/tmp"; TMPDIR="$t/tmp" sh "$h/scripts/update-skills.sh" > "$t/out" 2>&1
+has "Nothing to update"; [ -z "$(ls "$t/tmp")" ] || fail "stage folder left behind with every set empty"
+
 # Refusal: a license that is not MIT. Nothing written.
 printf 'Some Other License\n' > "$t/up/LICENSE"; g "$t/up" commit -qam three
 before=$(snap); review || true

@@ -18,6 +18,7 @@ Close a work session so the next one can start cold. Two phases: **check** (read
 - Each repo's own `AGENTS.md` wins where it sets its own workflow.
 - Only real decisions get logged: something {{OWNER}} chose in this chat, or a choice a merged pull request states. Never invent a reason; write "not recorded".
 - Nothing private goes into a public repo (`gh repo view --json visibility`).
+- A repo with no remote (`git remote` prints nothing) has no pushes, pull requests or issues: skip those items for it, commit locally, and say what waits for a remote. Check a merge there with `git branch --merged <default branch>` instead of `gh pr view`, and delete only with `git branch -d`.
 
 ## 1. Check (read-only)
 
