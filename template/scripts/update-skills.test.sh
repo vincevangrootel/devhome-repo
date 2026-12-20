@@ -58,9 +58,10 @@ mkdir "$t/tmp"; TMPDIR="$t/tmp" sh "$h/scripts/update-skills.sh" > "$t/out" 2>&1
 has "Nothing to update"; [ -z "$(ls "$t/tmp")" ] || fail "stage folder left behind with nothing to update"
 
 # Every set emptied (all starter copies removed for full plugins): still nothing to update, no stage left.
-jq '.sets[0].skills = []' "$h/plugins/devhome/skills.sources.json" > "$t/s.json" && mv "$t/s.json" "$h/plugins/devhome/skills.sources.json"
-rm -rf "$t/tmp"; mkdir "$t/tmp"; TMPDIR="$t/tmp" sh "$h/scripts/update-skills.sh" > "$t/out" 2>&1
-has "Nothing to update"; [ -z "$(ls "$t/tmp")" ] || fail "stage folder left behind with every set empty"
+jq '.sets[0].skills = [] | .sets[0].repo = "/nonexistent/upstream"' "$h/plugins/devhome/skills.sources.json" > "$t/s.json" && mv "$t/s.json" "$h/plugins/devhome/skills.sources.json"
+rm -rf "$t/tmp"; mkdir "$t/tmp"; TMPDIR="$t/tmp" sh "$h/scripts/update-skills.sh" > "$t/out" 2>&1 || { cat "$t/out"; fail "a set with no skills was fetched"; }
+has "Nothing to update"; [ -z "$(ls "$t/tmp")" ] || fail "stage folder left behind with every set empty"  # the bad repo URL proves no fetch
+jq --arg r "$t/up" '.sets[0].skills = ["a"] | .sets[0].repo = $r' "$h/plugins/devhome/skills.sources.json" > "$t/s.json" && mv "$t/s.json" "$h/plugins/devhome/skills.sources.json"
 
 # Refusal: a license that is not MIT. Nothing written.
 printf 'Some Other License\n' > "$t/up/LICENSE"; g "$t/up" commit -qam three
