@@ -15,7 +15,7 @@ The pattern is **Matt Pocock's**. Read his work first, it explains the why bette
 Also built on. A few starter skills from each ship in the devhome plugin (all MIT, licenses in `template/plugins/devhome/THIRD-PARTY-LICENSES.md`); setup offers the full sets as their own plugins:
 
 - [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock: issues, triage, specs, glossary and ADRs, `tdd`.
-- [superpowers](https://github.com/obra/superpowers) by Jesse Vincent: brainstorming, plans, debugging, verification before completion, code review.
+- [superpowers](https://github.com/obra/superpowers) by Jesse Vincent: brainstorming, plans, debugging, verification before completion, code review, writing and testing skills.
 - [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ("poteto"): the engineering principles and TypeScript rules; `verify-site` is based on its verification-skill approach.
 
 During setup your agent fetches the latest version of each set, shows you what it would add and anything risky in it, and applies it only after your yes.
@@ -114,7 +114,7 @@ Each of your other repos keeps its own code, `AGENTS.md`, history and issues, pl
 
 ## Other agents
 
-`AGENTS.md`, the guardrails, the standards, the docs, `docs/agents/` and the wiki are plain Markdown and work with any agent that reads `AGENTS.md` (Codex, Copilot, Gemini CLI, Cursor and others). The plugin, the hook and the `/` commands are Claude Code features. With another agent, point it at the skill files directly (`plugins/devhome/skills/<name>/SKILL.md`), which includes the starter skills.
+`AGENTS.md`, the guardrails, the standards, the docs, `docs/agents/` and the wiki are plain Markdown and work with any agent that reads `AGENTS.md` (Codex, Copilot, Gemini CLI, Cursor and others). The plugin, the hook and the `/` commands are Claude Code features. Codex, Gemini CLI and GitHub Copilot get the same skills by linking them into `~/.agents/skills/`, and the same git guard as a hook of their own: `template/docs/other-agents.md` has the commands and configs, and a safe test that proves the guard works. Setup asks which agents you use and sets them up too.
 
 ## Requirements
 

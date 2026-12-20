@@ -5,7 +5,11 @@
 # No permission prompt on purpose: in bypass-permissions mode a prompt would run without asking.
 # It checks the whole command text, so a command that only mentions a pattern is blocked too.
 
-COMMAND=$(jq -r '.tool_input.command // empty')
+INPUT=$(cat)
+COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null)
+APPROVED='GIT_GUARD_APPROVED=1 *'
+# Agents other than Claude Code and Codex may put the command elsewhere: then check the whole input, so nothing slips through.
+if [ -z "$COMMAND" ]; then COMMAND=$INPUT; APPROVED='*"GIT_GUARD_APPROVED=1 *'; fi
 
 # Patterns match the subcommand, so `git -C <dir> branch -D` and `git -c x=y reset --hard` are caught too.
 for pattern in \
@@ -22,7 +26,8 @@ for pattern in \
   'push .*\+[^ ]'
 do
   if printf '%s\n' "$COMMAND" | grep -qE "$pattern"; then
-    case "$COMMAND" in GIT_GUARD_APPROVED=1\ *) exit 0 ;; esac
+    # shellcheck disable=SC2254 # APPROVED is a pattern on purpose
+    case "$COMMAND" in $APPROVED) exit 0 ;; esac
     echo "BLOCKED: '$COMMAND' matches '$pattern'. Ask in chat for this exact command. Only after an explicit yes, rerun it with GIT_GUARD_APPROVED=1 in front." >&2
     exit 2
   fi
