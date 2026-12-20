@@ -44,7 +44,10 @@ function launchedPort() {
   }
   return undefined;
 }
-const free = (port) => new Promise((ok) => { const srv = net.createServer().once("error", () => ok(false)).listen(port, "127.0.0.1", () => srv.close(() => ok(true))); });
+const bindable = (port) => new Promise((ok) => { const srv = net.createServer().once("error", () => ok(false)).listen(port, "127.0.0.1", () => srv.close(() => ok(true))); });
+const answers = (port, host) => new Promise((ok) => { const s = net.connect({ port, host }); s.setTimeout(500); s.once("connect", () => { s.destroy(); ok(true); }).once("error", () => ok(false)).once("timeout", () => { s.destroy(); ok(false); }); });
+// A server on the IPv6 wildcard (::) does not stop a bind on 127.0.0.1, so also ask whether anything answers.
+const free = async (port) => (await bindable(port)) && !(await answers(port, "127.0.0.1")) && !(await answers(port, "::1"));
 async function freePort(from) { for (let p = from; p < from + 100; p++) if (await free(p)) return p; die(`no free port in ${from}-${from + 99}`); }
 const stateDir = (port) => path.join(STATE_ROOT, String(port));
 const head = () => execSync("git rev-parse --short HEAD", { cwd: repo }).toString().trim();
@@ -94,12 +97,19 @@ async function launch() {
   fs.writeFileSync(path.join(stateDir(c.port), "state.json"), JSON.stringify({ pid: child.pid, port: c.port, repo, head: head(), started: new Date().toISOString() }, null, 2));
   let exited = null; child.once("exit", (code) => { exited = code; });
   const tail = () => fs.readFileSync(path.join(stateDir(c.port), "server.log"), "utf8").split("\n").slice(-15).join("\n");
+  // On failure, stop what was started and remove its state, so cleanup has nothing stale to report.
+  const fail = (msg) => { try { process.kill(-child.pid, "SIGTERM"); } catch {} const t = tail(); fs.rmSync(stateDir(c.port), { recursive: true, force: true }); die(msg.replace("{tail}", t)); };
   for (let i = 0; i < 60; i++) {
-    if (exited !== null) die(`the start command exited (code ${exited}) before the site came up. End of server.log:\n${tail()}`);
-    if (await up(`http://127.0.0.1:${c.port}${c.ready || "/"}`)) { console.log(`OK    up on http://127.0.0.1:${c.port} (pid ${child.pid}, HEAD ${head()})`); return; }
+    if (exited !== null) fail(`the start command exited (code ${exited}) before the site came up. End of server.log:\n{tail}`);
+    if (await up(`http://127.0.0.1:${c.port}${c.ready || "/"}`)) {
+      // Something answered: make sure it is our site and not another server that already held the port.
+      await new Promise((r) => setTimeout(r, 1000));
+      if (exited !== null) fail(`something else answers on port ${c.port}, and the start command exited (code ${exited}). End of server.log:\n{tail}`);
+      console.log(`OK    up on http://127.0.0.1:${c.port} (pid ${child.pid}, HEAD ${head()})`); return;
+    }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  die(`not up after 60 s, see ${path.join(stateDir(c.port), "server.log")}`);
+  fail(`not up after 60 s. End of server.log:\n{tail}`);
 }
 
 async function doctor(quiet) {
