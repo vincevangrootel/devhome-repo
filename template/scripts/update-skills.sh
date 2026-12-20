@@ -47,6 +47,8 @@ today=$(date +%Y-%m-%d)
 
 n=$(jq '.sets | length' "$src"); i=0
 while [ "$i" -lt "$n" ]; do
+  # A set with no bundled skills (all removed for the full plugin) needs no fetch.
+  if [ "$(jq ".sets[$i].skills | length" "$src")" = 0 ]; then i=$((i + 1)); continue; fi
   set=$(jq -r ".sets[$i].set" "$src"); repo=$(jq -r ".sets[$i].repo" "$src"); branch=$(jq -r ".sets[$i].branch" "$src")
   git clone -q --depth 1 --branch "$branch" "$repo" "$stage/src/$set" || die "could not fetch $set from $repo"
   commit=$(git -C "$stage/src/$set" rev-parse HEAD)
