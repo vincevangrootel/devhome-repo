@@ -15,4 +15,9 @@ for c in 'git push' 'git push -u origin claude/x' 'git status' 'git branch -d x'
   guard "$c" || fail "guard blocked: $c"
 done
 guard 'GIT_GUARD_APPROVED=1 git branch -D x' || fail "guard blocked an approved command"
+# Another agent's input shape (command not under tool_input): the whole input is checked.
+other() { printf '{"toolName":"bash","toolArgs":{"command":"%s"}}' "$1" | sh "$hook" 2>/dev/null; }
+other 'git branch -D x'; [ $? -eq 2 ] || fail "guard let through another agent's input"
+other 'git status' || fail "guard blocked another agent's safe input"
+other 'GIT_GUARD_APPROVED=1 git branch -D x' || fail "guard blocked another agent's approved command"
 echo "guard self-test: ok"
