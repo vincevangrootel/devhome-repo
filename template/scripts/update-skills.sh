@@ -84,6 +84,7 @@ jq -r '.sets[] | "\(.set): \(.skills | length) skills, commit \(.commit[0:8]), \
 echo "== per skill"
 new=0; gone=0; changed=0
 for d in "$stage/skills"/*/; do
+  [ -d "$d" ] || continue  # no skills staged: the glob stays literal
   s=$(basename "$d")
   if [ ! -d "$stage/current/$s" ]; then echo "new      $s"; new=$((new + 1))
   elif ! diff -rq "$stage/current/$s" "$d" >/dev/null; then echo "changed  $s ($(diff -rq "$stage/current/$s" "$d" | wc -l | tr -d ' ') files)"; changed=$((changed + 1))
