@@ -25,6 +25,7 @@ function config() {
   const c = JSON.parse(m[1]);
   for (const k of ["start", "port", "pages"]) if (!(k in c)) die(`verify.md json is missing "${k}"`);
   // Without --port, reuse the port an earlier launch picked for this repo.
+  c.setPort = Number(c.port);
   c.port = Number(opt("port", launchedPort() ?? c.port));
   return c;
 }
@@ -84,12 +85,17 @@ async function launch() {
     console.log(`NOTE  port ${c.port} is taken by something this skill did not start; using ${p}. doctor, drive and cleanup find it on their own.`);
     c.port = p;
   }
+  // A start command without {port} always binds the port in verify.md, so another port can never come up.
+  if (c.port !== c.setPort && !c.start.includes("{port}")) die(`port ${c.port} is not the one in verify.md (${c.setPort}), and its "start" has no {port}. Put {port} in "start" where the site takes its port.`);
   fs.mkdirSync(stateDir(c.port), { recursive: true });
   const log = fs.openSync(path.join(stateDir(c.port), "server.log"), "w");
   const child = spawn("sh", ["-c", c.start.replaceAll("{port}", String(c.port))], { cwd: repo, detached: true, stdio: ["ignore", log, log] });
   child.unref();
   fs.writeFileSync(path.join(stateDir(c.port), "state.json"), JSON.stringify({ pid: child.pid, port: c.port, repo, head: head(), started: new Date().toISOString() }, null, 2));
+  let exited = null; child.once("exit", (code) => { exited = code; });
+  const tail = () => fs.readFileSync(path.join(stateDir(c.port), "server.log"), "utf8").split("\n").slice(-15).join("\n");
   for (let i = 0; i < 60; i++) {
+    if (exited !== null) die(`the start command exited (code ${exited}) before the site came up. End of server.log:\n${tail()}`);
     if (await up(`http://127.0.0.1:${c.port}${c.ready || "/"}`)) { console.log(`OK    up on http://127.0.0.1:${c.port} (pid ${child.pid}, HEAD ${head()})`); return; }
     await new Promise((r) => setTimeout(r, 1000));
   }
