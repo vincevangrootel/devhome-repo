@@ -7,3 +7,5 @@ Newest date first. One entry per change to the wiki.
 
 * **Update**: what changed, which pages.
 -->
+
+<!-- New entries go directly below this line, above the older ones. -->

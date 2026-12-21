@@ -64,6 +64,8 @@ Show the user, in one message:
 - the draft `AGENTS.md` for the home repo: `template/AGENTS.md` with the placeholders filled and one pointer per chosen repo under `## Other repos`;
 - anything in their existing rules files that clashes with `template/GUARDRAILS.md`, `template/CODING-STANDARDS.md` or `template/docs/git-workflow.md`, with a recommendation (their rule usually wins; keep it and say so).
 
+**Before you send this message, check that it holds the full text of the draft `AGENTS.md`, in a code block.** "I will show it later" or a summary does not count: the user cannot approve what they have not seen.
+
 Settle open items in more rounds. **Stop here until the user says yes.**
 
 ## Step 4. Apply
@@ -103,7 +105,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    cd .claude/skills && for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done
    ```
    Safe to run again; do the same whenever a skill is added later.
-7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, starter skills and the update review result, full plugins chosen, any rule the user changed) with today's date and "Source: setup chat". Starter copies removed in step 10 are logged there, after that branch is merged. Check its line is in `wiki/index.md` (the template has it) and add a first entry to `wiki/log.md`. Take the time in each page header from `date -u +%Y-%m-%dT%H:%M:%SZ`; never make one up. The other repos get their wiki folders in step 12.
+7. **Start the wiki** with the home repo's own folder, `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log every decision from rounds one to three (repos root, name, which repos, starter skills and the update review result, full plugins chosen, any rule the user changed) with today's date and "Source: setup chat". Starter copies removed in step 10 are logged there, after that branch is merged. Check its line is in `wiki/index.md` (the template has it) and add a first entry to `wiki/log.md`, directly under its `New entries` line. Take the time in each page header from `date -u +%Y-%m-%dT%H:%M:%SZ`; never make one up. The other repos get their wiki folders in step 12.
 8. **Make scripts executable**: `chmod +x plugins/devhome/hooks/block-dangerous-git.sh scripts/*.sh`.
 9. **Commit** in the home repo: `Set up home repo`. Check the identity with `git config user.name` and `git config user.email`; empty output means unset. Never guess it from `git log`, the email or the computer's account name: git falls back to the account name and would put it in every commit. If either is unset, ask the user for name and email, commit with `git -c user.name="..." -c user.email="..." commit`, and add a house rule to the home `AGENTS.md` so every later session does the same: `- **Commit as** <name> <email>: git has no identity on this machine, so pass both to every command that makes a commit (commit, merge, revert, cherry-pick, rebase): \`git -c user.name=... -c user.email=... <command>\`.` The same goes for you, for every merge in this setup. If a commit still gets the wrong name, tell the user and ask; never rewrite history to fix it on your own.
 10. **Install the plugin** for the user, once per machine (Claude Code). Show each command before running it:
@@ -111,6 +113,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
    claude plugin marketplace add "<HOME>"
    claude plugin install devhome@devhome --scope user
    ```
+   Tell the user that both commands write to `~/.claude/settings.json`.
    Always user scope. A project or local install inside the home repo switches the plugin back on there, and every skill loads twice.
    Then the full plugins the user chose in round one (`docs/skills.md`, The full plugins), one at a time, each command shown first. Vet each one before installing it (the `vet-before-use` skill), unless the user has it installed already. Then, for the full plugins that are installed, now or before, together on one branch (separate branches per set conflict in `docs/skills.md` and the version):
    1. Explain: the full plugin already has that set's starter skills, so the copies in the devhome plugin come out; plugin skills are named after their plugin (`pstack:tdd`, `mattpocock-skills:tdd`), so nothing else collides.
@@ -133,7 +136,7 @@ Tell the user what each piece is as you create it (ground rules, "Explain as you
 
 ## Step 6. Hand over and walk through
 
-End with one message:
+End with one message. Before you send it, check that it has all four parts below, the tour included, also when onboarding or other questions came in between. If the clone is already deleted, take the tour from `docs/how-it-works.md` in the home repo.
 
 1. **What was created and moved**, and what each check in step 5 printed.
 2. **The tour**: `docs/how-it-works.md`, in short: the pieces table, then the "Day to day" table, so the user knows what to say for each job. Point out the rules that matter most: they decide merges, unless they deliberately hand that to agents for a repo (`docs/git-workflow.md`); nothing counts as done without proof (`docs/verification.md`); issues flow and close fast (`docs/issues.md`); starter skills update only after a review and their yes (`docs/skills.md`); and `/wrap-up` ends a session (`/devhome:wrap-up` in every repo other than the home repo).

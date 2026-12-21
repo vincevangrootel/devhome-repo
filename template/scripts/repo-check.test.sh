@@ -48,7 +48,9 @@ none 'WIKI-MERGE'
 # shellcheck disable=SC2016 # literal backticks, nothing to expand
 printf -- '- Merge `claude/setup-repo` (Sam)\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
 printf -- '- Merge good pull request #2 (Sam)\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
-printf -- '- Merged pull request #2 on Monday. Sam merges every pull request.\n' > "$t/home/wiki/good/index.md"; out=$(run); none 'WIKI-MERGE'
+printf -- '- slugify (good PR #3) and the claude/truncate branch wait for the review of Sam.\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
+printf -- '- Next: review the open pull requests.\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
+printf -- '- Merged pull request #2 on Monday. Sam merges every pull request. Added hours in pull request #4.\n' > "$t/home/wiki/good/index.md"; out=$(run); none 'WIKI-MERGE'
 : > "$t/home/wiki/good/index.md"
 
 # A copied plugin skill is a duplicate, unless the repo says it is its own copy.
