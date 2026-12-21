@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
 title: {{HOME_NAME}} wiki
-description: One folder per repo: where we left off and {{OWNER}}'s decisions, plus the home repo's own pages. Setup lives in each repo.
+description: "One folder per repo: where we left off and {{OWNER}}'s decisions, plus the home repo's own pages. Setup lives in each repo."
 ---
 
 # Repos

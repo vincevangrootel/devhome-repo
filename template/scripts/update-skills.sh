@@ -100,4 +100,8 @@ echo "== $new new, $changed changed, $gone removed"
 echo "== lines to read first (added lines that run code, reach the network, or handle secrets)"
 risky=$(grep -n -E '^\+.*(curl |wget |fetch\(|https?://|eval |base64|exec\(|child_process|ssh |\.env|token|password|secret|rm -rf|chmod |\| *sh)' "$stage/changes.diff" | cut -c1-200 | head -60)
 echo "${risky:-(none)}"
+echo "== new scripts (read each one in full)"
+scripts=$(cd "$stage/skills" && find . -type f \( -name '*.sh' -o -name '*.py' -o -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.ts' -o -perm -100 \) |
+  while IFS= read -r f; do [ -e "$stage/current/$f" ] || echo "${f#./} ($(wc -l < "$f" | tr -d ' ') lines)"; done)
+echo "${scripts:-(none)}"
 if [ "$new$changed$gone" = 000 ]; then echo "Nothing to update. Nothing was written."; else keep=1; echo "== full diff: $stage/changes.diff ($(wc -l < "$stage/changes.diff" | tr -d ' ') lines)"; echo "Nothing was written. After review and the user's yes: sh scripts/update-skills.sh --apply $stage"; fi

@@ -71,6 +71,11 @@ while IFS= read -r repo; do
   done
 done
 
+# A wiki item about merging a setup branch is out of date the moment it is merged.
+for f in "$HOME_REPO"/wiki/*/index.md; do
+  grep -qsE 'Merge.*claude/(setup-repo|register-)' "$f" && say "WIKI-MERGE $(basename "$(dirname "$f")"): index.md lists merging a setup branch; remove the item"
+done
+
 # A starter skill whose full set is installed as its own plugin loads twice: remove the starter copy.
 if [ -f "$PLUGINS_JSON" ] && [ -f "$PLUGIN/skills.sources.json" ]; then
   for p in $(jq -r '.sets[].plugin // empty' "$PLUGIN/skills.sources.json"); do

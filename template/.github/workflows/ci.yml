@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.3.0
       - name: shellcheck
-        run: shellcheck scripts/*.sh .claude/hooks/*.sh
+        run: shellcheck scripts/*.sh plugins/devhome/hooks/*.sh
       - name: repo-check self-test
         run: sh scripts/repo-check.test.sh
       - name: update-skills self-test
