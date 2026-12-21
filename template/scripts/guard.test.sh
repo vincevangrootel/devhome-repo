@@ -41,7 +41,7 @@ for c in 'git push --force' 'git push -f origin main' 'git push origin +main' 'g
          "git push origin x '--force'" \
          "git reset '--hard'" \
          "git restore ':(top)'" \
-         'git restore $PWD' \
+         "git restore \$PWD" \
          'git reset --merge' \
          'git switch -C x' \
          'git checkout -B x' \
