@@ -14,6 +14,8 @@ Talk to the user directly ("you"), not about them by name; {{OWNER}} in this fil
 
 Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_REPO` is `"{{HOME}}"`. `ROOT` is `"{{REPOS}}"`. Quote paths.
 
+**During first setup** (`SETUP.md` of the kit, step 4) there is one difference: register the repo with a commit on the home repo's `main` instead of on a branch (step 5), because the home repo is still being made. Everything else is the same.
+
 ## Hard rules
 
 - Work on a branch, never on the default branch: `claude/setup-repo` in a worktree at `<repo>/.worktrees/claude-setup-repo`.
@@ -32,19 +34,16 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
    - existing files: `AGENTS.md`, `CLAUDE.md`, `docs/agents/*`, `GLOSSARY.md`, `docs/adr/`, `.claude/skills/`; in the home repo, an existing pointer and `wiki/<name>/`.
    - tools: for each check the standards call for, whether its tool is installed (`command -v`). A missing tool is reported in step 3 with the install command; install it only on {{OWNER}}'s yes, and never drop the check because the tool is missing.
 
-3. **Ask**, in one message, only what is still unknown, each with a recommended answer. Usually:
-   - what the repo is for, in one sentence;
-   - **production**: does it run somewhere people or other systems rely on (a live site, an app, a service, a scheduled job)? If yes, where, the deploy command and a read-only way to confirm a deploy worked;
-   - **staging**: if it has production, does it get a staging copy to check changes on first? Recommend yes (`CODING-STANDARDS.md`, Production and staging). "No" is allowed with a reason, for example "tested locally, low stakes";
-   - **who merges**: recommend `owner` ({{OWNER}} merges every pull request). The other choice, `agent after checks pass`, lets agents merge their own pull requests once every check in `verify.md` passes. Offer it only as a deliberate choice: say what it means, and set it only on {{OWNER}}'s explicit yes for this repo;
-   - **labels**: may this skill create the five triage labels on GitHub (`triage-labels.md`)? Recommend yes;
-   - **CI**, only when the repo has code and no CI workflow: either add CI per `HOME_REPO/CODING-STANDARDS.md` (recommend this when it has a GitHub remote), or write a `CI exception:` line in its `AGENTS.md` (recommend this when it has no remote; propose the exact line, for example `CI exception: no remote yet.`). Always ask; never pick one silently;
-   - password-manager item titles it needs (or "none").
-   Never ask for something a file already says.
+3. **Ask**, in one message, numbered, each with your recommended answer so that "yes" accepts them all. Only what no file says already, usually these three:
+   - **What is it?** One sentence; propose it from the README and the code.
+   - **Does it run somewhere people rely on** (a live site, an app, a service, a scheduled job)? Propose what you detected. Only if yes, ask on: where, how it is deployed, how to see that a deploy worked, and whether it gets a staging copy to check changes on first (recommend yes; "no" is fine with a reason, such as "low stakes").
+   - **Add automatic checks on GitHub (CI)?** Only when it has code and no CI workflow. Recommend yes with a GitHub remote, per `HOME_REPO/CODING-STANDARDS.md`. Without one, recommend a `CI exception:` line in its `AGENTS.md` and show it (for example `CI exception: no remote yet.`). Never pick one silently.
+
+   Then one line with what you do unless they object: {{OWNER}} merges every pull request, and you create the five triage labels on GitHub (`triage-labels.md`). Their yes to the message covers both. Do not offer `agent after checks pass` as a choice; it exists, and {{OWNER}} can ask for it (`HOME_REPO/docs/git-workflow.md`). Secrets are "none known" unless a file names them.
 
 4. **Write**, in the worktree:
    - `docs/agents/issue-tracker.md` from `T/issue-tracker.md` (`{{REPO_SLUG}}` is owner/repo; the template already has the brackets, so add none), `triage-labels.md` from `T/triage-labels.md`, `domain.md` from `T/domain.md` (`{{NAME}}` is the repo name). Always write all three. No remote: instead of the GitHub template, `issue-tracker.md` is just the title `# Issue tracker: none yet` and the line "No remote yet; issues and labels start when one is added (run `/setup-repo <name>` again then)." Still write `triage-labels.md`; skip only creating the labels. Matt Pocock's `/setup-matt-pocock-skills` (bundled) does the same job with more questions; use it instead if {{OWNER}} prefers.
-   - **Labels**, if {{OWNER}} said yes: for each row of `triage-labels.md`, `gh label create <label> --force --description "<meaning>"` (`--force` updates a label that exists instead of failing).
+   - **Labels**, unless {{OWNER}} objected: for each row of `triage-labels.md`, `gh label create <label> --force --description "<meaning>"` (`--force` updates a label that exists instead of failing).
    - `docs/agents/verify.md` from `T/verify.md`: `{{CHECKS}}` is the detected commands, one per line. `{{CHECKS_SOURCE}}` is "They are the commands CI runs." when they came from a CI workflow, otherwise "There is no CI yet; these are the commands found in the repo." Write only facts about the repo: a tool missing on this machine goes in your report, not in this file. For a website, `{{SITE_NOTE}}` is `T/site-block.md` filled in (start command with `{port}`, port, and for the home page one selector and text that only this site shows, such as `h1` and its heading, so another server on the port fails the check), read by the `verify-site` skill; otherwise the line `No website.` See `HOME_REPO/docs/verification.md`.
    - `docs/agents/repo.md` from `T/repo.md`. Kind is one of site, app, library, tooling, notes. Deploy: the command, then the read-only check that confirms it, or "none". Production and Staging: the addresses, `none`, or for staging `not needed: <reason>`. Merge: `owner`, or `agent after checks pass` only after {{OWNER}}'s explicit yes in this chat.
    - No `AGENTS.md`: create one with a title and the one-sentence purpose. Then append `T/agents-block.md` with `{{NAME}}` filled in, unless the file already points at `docs/agents/`. No `CLAUDE.md`: create it with the single line `@AGENTS.md`.

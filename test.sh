@@ -1,5 +1,5 @@
 #!/bin/sh
-# End-to-end check of the kit: SETUP.md step 4 on a throwaway folder, the git guard, repo-check.
+# End-to-end check of the kit: SETUP.md step 3 on a throwaway folder, the git guard, repo-check.
 # Run: sh test.sh. Needs git and jq.
 set -e
 kit=$(cd "$(dirname "$0")" && pwd)
@@ -11,7 +11,7 @@ fail() { echo "FAIL: $*"; exit 1; }
 sh "$kit/template/scripts/repo-check.test.sh"
 sh "$kit/template/scripts/update-skills.test.sh"
 
-# SETUP step 4.1 and 4.2: copy the template and fill the four placeholders.
+# SETUP step 3.1 and 3.2: copy the template and fill the four placeholders.
 h="$t/home"; mkdir -p "$t/repos"
 cp -R "$kit/template" "$h"
 grep -rl '{{' "$h" | while IFS= read -r f; do
@@ -35,7 +35,7 @@ done
 bad=$(grep -rnE '^(title|description): [^"].*: ' "$h/wiki" || true)
 [ -z "$bad" ] || fail "unquoted colon in a wiki header: $bad"
 
-# SETUP step 4.6, 4.8 and 4.9: link skills, executable bits, commit.
+# SETUP step 3.6 and 3.8: link skills, executable bits, commit.
 link() { (cd "$h/.claude/skills" && for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done); }
 link; link  # twice: must be safe to rerun
 [ -z "$(find "$h/plugins" -type l)" ] || fail "stray link inside plugins/"
@@ -43,7 +43,7 @@ chmod +x "$h/plugins/devhome/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
 git init -q -b main "$h"; git -C "$h" add -A
 git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up home repo'
 
-# The git guard, from inside the new home repo (SETUP step 5.2).
+# The git guard, from inside the new home repo (SETUP step 3.8).
 sh "$h/scripts/guard.test.sh"
 # Both ways in point at the same script: the home repo's settings and the plugin's own hook.
 root="$h/plugins/devhome"
@@ -101,6 +101,21 @@ for f in $(grep -oh '`[A-Za-z/.-]*\.md`' "$h/AGENTS.md" "$h/docs/how-it-works.md
   case "$f" in docs/agents/*|wiki/*/*|index.md|decisions.md) continue ;; esac  # written per repo later
   [ -e "$h/$f" ] || [ -e "$h/wiki/$f" ] || fail "referenced file missing: $f"
 done
+
+# SETUP step 3.3: taking out the starter copies of a set that is installed as its own plugin. The commands come from SETUP.md itself.
+c="$t/noset"; cp -R "$h" "$c"
+# shellcheck disable=SC2016 # literal backticks, nothing to expand
+sed -n '/^   f=plugins/,/```/p' "$kit/SETUP.md" | sed -e '/```/d' -e 's/^   //' -e 's/<set>/pstack/' > "$t/noset.sh"
+(cd "$c" && sh -e "$t/noset.sh") || fail "the SETUP 3.3 commands do not run"
+[ "$(jq -r '.sets[] | select(.set == "pstack") | .skills | length' "$c/plugins/devhome/skills.sources.json")" = 0 ] || fail "SETUP 3.3 did not empty the set"
+[ ! -e "$c/plugins/devhome/skills/typescript-best-practices" ] || fail "SETUP 3.3 left a starter copy"
+[ -e "$c/plugins/devhome/skills/triage" ] || fail "SETUP 3.3 removed another set's skill"
+
+# What SETUP.md and README.md point to exists.
+grep -q '^## Day to day' "$h/docs/how-it-works.md" || fail "SETUP step 5 needs the Day to day table"
+grep -q '^## Update' "$kit/SETUP.md" || fail "README points to Update in SETUP.md"
+for f in $(grep -oE '\]\((template/[^)]*|LICENSE)\)' "$kit/README.md" | tr -d '])('); do [ -e "$kit/$f" ] || fail "README links to a missing file: $f"; done
+for f in $(grep -oE 'KIT/template/[A-Za-z0-9_./-]+' "$kit/SETUP.md" | sed 's/[.]$//' | sort -u); do [ -e "$kit/${f#KIT/}" ] || fail "SETUP points to a missing file: $f"; done
 
 # repo-check in the fresh home repo: one pointed repo, not set up yet, must be reported.
 git init -q "$t/repos/app"

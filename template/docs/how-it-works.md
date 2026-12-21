@@ -1,6 +1,6 @@
 # How this home repo works
 
-A plain-language tour, for {{OWNER}} and for any agent new to this setup. The agent that set this repo up walked through this page with you; come back to it any time.
+A plain-language tour, for {{OWNER}} and for any agent new to this setup. Short on time? Read "Day to day".
 
 ## The idea in one minute
 
@@ -30,15 +30,16 @@ The pattern is Matt Pocock's [home repo](https://www.aihero.dev/the-home-repo-pa
 
 | You want to... | Say or run |
 |---|---|
-| Work in a repo | Start the agent here and name the repo and task. |
+| Work in a repo | Start the agent here and name the repo and the task: "In my-app, fix the login error." |
 | Add a new repo | `/setup-repo <name or git URL>` in the home repo, one repo at a time |
 | Check the whole setup | "check the repos" (`repo-check`) |
-| Turn a plan into issues, or triage them | `/triage` (starter skill); `/to-tickets` comes with Matt's full plugin |
-| Update the starter skills | `sh scripts/update-skills.sh`, read the review, then apply on your yes (`docs/skills.md`) |
-| Pin down a fuzzy idea | `/grill-with-docs` or `/grilling` (Matt's skills) |
+| Sort the open issues | `/triage` |
+| Update the starter skills | "update the starter skills": the agent shows what changed, you say yes (`docs/skills.md`) |
+| Pin down a fuzzy idea | `/grill-with-docs`: it asks you questions until the idea is clear |
 | Prove a website change | "verify the site" (`verify-site`) |
 | End a session | `/wrap-up` in the home repo, `/devhome:wrap-up` in any other repo |
-| Change a shared skill | Edit it in `plugins/devhome/skills/`, update `docs/skills.md`, bump `plugin.json`, then `claude plugin update devhome@devhome`. |
+| Change a shared skill | "change the <name> skill so that ..." (`docs/skills.md` has the steps) |
+| Update this setup from the kit | "Read https://github.com/vincevangrootel/devhome-repo and update my home repo by following Update in its SETUP.md." |
 
 ## What the agent will always ask you first
 
