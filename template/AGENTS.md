@@ -8,7 +8,7 @@
 - **Report style.** Start every report and answer with a TL;DR. Then, in plain words: what happened, what is checked (and how), what {{OWNER}} needs to decide. No padding.
 - **Hard gates.** Get {{OWNER}}'s explicit yes, per action, before you: delete anything; push or merge to a default branch; deploy; send email or messages; spend money; change access or security; make anything public or create share links; force-push. Full list and the standing exception: `GUARDRAILS.md`.
 - **Secrets** live in a password manager only. Name items by vault and title; leave `.env` and other secret files unread.
-- **Branches.** One task, one worktree, one branch, in every repo, this one included. {{OWNER}} decides merges, unless a repo's `docs/agents/repo.md` says `| Merge | agent after checks pass |` (only {{OWNER}} sets that). After a merge (checked on GitHub, not taken from chat) delete the merged branch and its worktree. Full flow: `docs/git-workflow.md`.
+- **Branches.** One task, one worktree, one branch, in every repo, this one included, made from `origin/main` right after `git fetch --prune origin` (without a remote: from the local `main`). {{OWNER}} decides merges, unless a repo's `docs/agents/repo.md` says `| Merge | agent after checks pass |` (only {{OWNER}} sets that). After a merge (checked on GitHub, not taken from chat) delete the merged branch and its worktree. Full flow: `docs/git-workflow.md`.
 - **Issues** hold questions, bugs and things to build, and close as soon as they can: `docs/issues.md`.
 - **Code** in any repo {{OWNER}} owns follows `CODING-STANDARDS.md`. A repo's own `AGENTS.md` may list exceptions.
 - **Done means verified.** Run the repo's checks from its `docs/agents/verify.md`, prove websites with `/verify-site`, and report results, not hopes. `docs/verification.md`.
@@ -22,7 +22,7 @@
 Repos live in `"{{REPOS}}/<name>"`, one clone per repo, named like its remote.
 
 - Repo missing at its path: clone it there.
-- Parallel work in one repo: a git worktree inside that clone, at `.worktrees/<branch>` with `/` replaced by `-` (branch `claude/fix-x` goes in `.worktrees/claude-fix-x`). Keep `.worktrees/` out of `git status` by adding it to the clone's `.git/info/exclude`, not to `.gitignore`.
+- Parallel work in one repo: `git fetch --prune origin` first, then a git worktree from `origin/main` inside that clone, at `.worktrees/<branch>` with `/` replaced by `-` (branch `claude/fix-x` goes in `.worktrees/claude-fix-x`). Keep `.worktrees/` out of `git status` by adding it to the clone's `.git/info/exclude`, not to `.gitignore`.
 - Before changing a repo, read its own `AGENTS.md` or `CLAUDE.md`.
 
 Shared terms: `GLOSSARY.md`. Decisions that span repos: `docs/adr/`. Per-repo context and decisions: `wiki/<repo>/` (`index.md` to pick up again, `decisions.md` for the why). Rules: `wiki/README.md`.

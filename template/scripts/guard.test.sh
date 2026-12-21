@@ -116,6 +116,27 @@ d=$(mktemp -d); touch "$d/Makefile"; mkdir "$d/v1.2"
 incwd() { jq -n --arg c "$1" --arg d "$d" '{cwd:$d,tool_input:{command:$c}}' | sh "$hook" 2>/dev/null; }
 incwd 'git restore Makefile' || fail "guard blocked one file: git restore Makefile"
 incwd 'git restore v1.2'; [ $? -eq 2 ] || fail "guard let through: git restore v1.2"
+# The next ones need real folders: docs/ is one here.
+mkdir "$d/docs"
+# shellcheck disable=SC2016 # the commands are text, nothing may expand
+for c in 'git checkout docs' 'git checkout docs/' 'git checkout nosuch/' 'git checkout HEAD docs' 'git checkout HEAD~1 docs' 'git checkout -q docs' \
+         'git -C . checkout docs' 'git restore docs>/dev/null' 'bash -c "git restore docs"' 'bash -c "git checkout docs"' 'git restore '\''*.html'\''' \
+         'git checkout -- "*.html"' 'git checkout HEAD '\''*.html'\''' 'git restore \*.html' 'git restore '\'':(top).'\''' \
+         'git restore '\'':(glob)**'\''' 'git reset --har' 'git reset --me' 'git push origin x --forc' 'git push --mirro' 'git switch --discard main' \
+         'git checkout --forc main' 'git clean --forc' 'git branch --forc x y' 'git worktree remove --forc x' 'git rm -rf docs' \
+         'git rm -r --force docs' 'git -C '\''/a b'\'' rm -rf docs' 'git rm docs -rf' 'GIT_GUARD_APPROVED=1 git status $(git stash clear)' \
+         'GIT_GUARD_APPROVED=1 echo `git stash clear`'; do
+  incwd "$c"; [ $? -eq 2 ] || fail "guard let through: $c"
+done
+# shellcheck disable=SC2016
+for c in 'git checkout main' 'git checkout -b docs' 'git checkout -b docs origin/main' 'git checkout --track origin/docs' 'git checkout Makefile' \
+         'git checkout claude/fix-docs' 'git checkout main 2>/dev/null' 'git checkout main > out' 'git restore Makefile > out' \
+         'git restore a.txt 2> docs' 'git restore '\''a b.txt'\''' 'git rm -r --cached docs' 'git rm -rf --cached docs' 'git rm a.txt' 'git rm -r docs' \
+         'git status; rm -rf docs' 'rm -rf docs' 'git restore --staged --source=HEAD~1 .' 'git push origin x --follow-tags' 'git branch --format=%h' \
+         'pnpm clean --filter x' 'git push --porcelain' 'git push --progress origin x' 'GIT_GUARD_APPROVED=1 git checkout docs' \
+         'GIT_GUARD_APPROVED=1 git restore '\'':(top)'\'''; do
+  incwd "$c" || fail "guard blocked: $c"
+done
 rm -r "$d"
 # The message says that the first request is not the yes: an agent once approved itself.
 printf '{"tool_input":{"command":"git stash clear"}}' | sh "$hook" 2>&1 | grep -q 'is not the yes' || fail "the block message does not ask for a new yes"

@@ -113,6 +113,8 @@ generated: { by: claude-code/<model>, at: "YYYY-MM-DDTHH:MM:SSZ" }
 
 ## Log
 
+<!-- New entries go directly below this line, above the older ones. -->
+
 ### YYYY-MM-DD: <the decision in a few words>
 
 - **Decision:** what was chosen.
@@ -121,7 +123,7 @@ generated: { by: claude-code/<model>, at: "YYYY-MM-DDTHH:MM:SSZ" }
 - **Source:** pull request, commit, doc, or "chat with {{OWNER}}".
 ```
 
-- Newest entry first: a new one goes directly under `## Log`. One entry per decision; a later decision that reverses one adds a new entry and marks the old one "Superseded by YYYY-MM-DD".
+- Newest entry first: a new one goes directly under the `New entries` line. One entry per decision; a later decision that reverses one adds a new entry and marks the old one "Superseded by YYYY-MM-DD".
 - Only real decisions: something {{OWNER}} chose, or a choice a merged pull request or doc states. Never invent a reason; write "not recorded" instead.
 - When a log passes about 30 entries, move older entries to `decisions-archive.md` rather than splitting into one file per decision.
 
