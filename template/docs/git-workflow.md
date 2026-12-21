@@ -37,7 +37,7 @@ How every agent moves a change from idea to the default branch, in every repo th
 
 ## What the git guard blocks
 
-`plugins/devhome/hooks/block-dangerous-git.sh`, active in every repo, blocks force-push, hard reset, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes, and rewriting history with `git filter-branch` or `git filter-repo`. To run one anyway, ask {{OWNER}} for that exact command; after an explicit yes, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
+`plugins/devhome/hooks/block-dangerous-git.sh`, active in every repo, blocks force-push, hard reset, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes, clearing the stash, deleting a ref, and rewriting history with `git filter-branch` or `git filter-repo`. To run one anyway, stop, say what would be lost and ask {{OWNER}} for that exact command. The request that led to the block is not the yes. After an explicit yes in a new message, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
 
 ## Weekly tidy (optional)
 

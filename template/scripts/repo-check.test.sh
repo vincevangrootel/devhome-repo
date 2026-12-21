@@ -47,6 +47,8 @@ printf 'see docs/agents/\nDecisions: home wiki/good/\n' > "$t/repos/good/AGENTS.
 none 'WIKI-MERGE'
 # shellcheck disable=SC2016 # literal backticks, nothing to expand
 printf -- '- Merge `claude/setup-repo` (Sam)\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
+printf -- '- Merge good pull request #2 (Sam)\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
+printf -- '- Merged pull request #2 on Monday. Sam merges every pull request.\n' > "$t/home/wiki/good/index.md"; out=$(run); none 'WIKI-MERGE'
 : > "$t/home/wiki/good/index.md"
 
 # A copied plugin skill is a duplicate, unless the repo says it is its own copy.
