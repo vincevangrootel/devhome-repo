@@ -31,7 +31,11 @@ Open your agent (Claude Code works best; see [Other agents](#other-agents)) in t
 Read https://github.com/vincevangrootel/devhome-repo and set up a home repo for me by following its SETUP.md.
 ```
 
-If you cloned this repo earlier, tell your agent to run `git pull` in that clone first, so it reads the latest SETUP.md.
+If you cloned this repo earlier, paste this instead, so your agent does not follow an old copy:
+
+```text
+Run git pull in <path to your clone>. Only after that, read its SETUP.md from the top and set up a home repo for me.
+```
 
 The agent will:
 

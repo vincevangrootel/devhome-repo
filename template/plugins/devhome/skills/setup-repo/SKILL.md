@@ -17,7 +17,7 @@ Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_
 ## Hard rules
 
 - Work on a branch, never on the default branch: `claude/setup-repo` in a worktree at `<repo>/.worktrees/claude-setup-repo`.
-- Never push, merge, delete or change access. End by reporting; {{OWNER}} decides.
+- Never push, merge, delete or change access. End by reporting; {{OWNER}} decides. The one exception is the standing one in `HOME_REPO/GUARDRAILS.md`: once {{OWNER}} has merged a branch this skill made, and you checked that the merge landed, remove its worktree and delete it with `git branch -d` without asking again.
 - Public repos (`gh repo view --json visibility`): nothing private goes into the files.
 - Never read `.env` or other secret files. Secrets are named by password-manager vault and item title only.
 
