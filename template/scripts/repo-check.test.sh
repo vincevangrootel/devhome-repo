@@ -84,6 +84,9 @@ out=$(FAKE_LABELS="wontfix" run); check 'NO-LABEL good: GitHub label not-doing m
 # Plugin link and install state.
 rm "$t/home/.claude/skills/s1"; out=$(run); check 'NO-LINK devhome/s1'
 printf '{"plugins":{"devhome@devhome":[{"version":"0.9.0"}]}}\n' > "$t/plugins.json"; out=$(run); check 'OLD-INSTALL devhome@devhome 0.9.0'
+# Every install counts, not only the first.
+printf '{"plugins":{"devhome@devhome":[{"version":"1.0.0"},{"version":"0.9.0","projectPath":"/x/lag"}]}}\n' > "$t/plugins.json"
+out=$(run); check 'OLD-INSTALL devhome@devhome 0.9.0 in /x/lag'; none 'OLD-INSTALL devhome@devhome 1.0.0'
 printf '{"plugins":{}}\n' > "$t/plugins.json"; out=$(run); check 'NOT-INSTALLED devhome@devhome'
 
 echo "repo-check self-test: ok"
