@@ -48,11 +48,11 @@ Ask once: "Approve which groups? Name items to drop." Then stop and wait.
 
 ## 3. Act
 
-Only the approved groups, minus any items {{OWNER}} named.
+Only the approved groups, minus any items {{OWNER}} named, in this order: git, issues, then the wiki. The wiki comes last so it records what really happened, with the links: never write "next: push" and then push.
 
-- **Wiki, decisions, ADR, glossary:** on a home repo branch `claude/wrap-up-<repo>-<YYYY-MM-DD>` in a worktree at `HOME_REPO/.worktrees/claude-wrap-up-<repo>-<YYYY-MM-DD>`, one commit, then push and open a pull request. Merging stays with {{OWNER}}.
-- **Issues:** confirm the target with `gh repo view --json nameWithOwner` ({{OWNER}}'s own repo only), then create and close them per the repo's `docs/agents/issue-tracker.md`.
 - **Git:** commit, push, open pull requests. Clean up merged branches per `HOME_REPO/docs/git-workflow.md`: first confirm each merge with `gh pr view <n> --json state` (must be `MERGED`), then `git worktree remove`, `git branch -d` and `git push origin --delete`, never forced.
+- **Issues:** confirm the target with `gh repo view --json nameWithOwner` ({{OWNER}}'s own repo only), then create and close them per the repo's `docs/agents/issue-tracker.md`.
+- **Wiki, decisions, ADR, glossary:** on a home repo branch `claude/wrap-up-<repo>-<YYYY-MM-DD>` in a worktree at `HOME_REPO/.worktrees/claude-wrap-up-<repo>-<YYYY-MM-DD>`, one commit, then push and open a pull request. Merging stays with {{OWNER}}.
 - **Memory:** save each note in the agent's memory system.
 
 ## 4. Hand over

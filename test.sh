@@ -27,20 +27,30 @@ bundled=$(jq -r '.sets[].skills[]' "$src")
 other=$(grep -rln '{{' "$h" | grep -v -e '/skills/setup-repo/' -e '/.github/' |
   while IFS= read -r f; do s=$(printf '%s' "$f" | sed -n 's|.*/plugins/devhome/skills/\([^/]*\)/.*|\1|p'); printf '%s\n' "$bundled" | grep -qx "$s" || echo "$f"; done)
 [ -z "$other" ] || fail "unexpected {{ in: $other"
-for f in .claude/settings.json .claude-plugin/marketplace.json plugins/devhome/.claude-plugin/plugin.json plugins/devhome/skills.sources.json; do
+for f in .claude/settings.json plugins/devhome/hooks/hooks.json .claude-plugin/marketplace.json plugins/devhome/.claude-plugin/plugin.json plugins/devhome/skills.sources.json; do
   jq empty "$h/$f" || fail "invalid JSON: $f"
 done
+
+# Wiki headers are valid YAML: an unquoted title or description must not contain ": ".
+bad=$(grep -rnE '^(title|description): [^"].*: ' "$h/wiki" || true)
+[ -z "$bad" ] || fail "unquoted colon in a wiki header: $bad"
 
 # SETUP step 4.6, 4.8 and 4.9: link skills, executable bits, commit.
 link() { (cd "$h/.claude/skills" && for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done); }
 link; link  # twice: must be safe to rerun
 [ -z "$(find "$h/plugins" -type l)" ] || fail "stray link inside plugins/"
-chmod +x "$h/.claude/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
+chmod +x "$h/plugins/devhome/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
 git init -q -b main "$h"; git -C "$h" add -A
 git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up home repo'
 
 # The git guard, from inside the new home repo (SETUP step 5.2).
 sh "$h/scripts/guard.test.sh"
+# Both ways in point at the same script: the home repo's settings and the plugin's own hook.
+root="$h/plugins/devhome"
+for c in "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$h/.claude/settings.json")" "$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$root/hooks/hooks.json")"; do
+  if printf '{"tool_input":{"command":"git push origin main --force"}}' | CLAUDE_PROJECT_DIR="$h" CLAUDE_PLUGIN_ROOT="$root" sh -c "$c" 2>/dev/null; then fail "guard hook does not block: $c"; fi
+  printf '{"tool_input":{"command":"git status"}}' | CLAUDE_PROJECT_DIR="$h" CLAUDE_PLUGIN_ROOT="$root" sh -c "$c" || fail "guard hook blocks a safe command: $c"
+done
 
 # Docs name skills, never a path under plugins/devhome/skills/: starter copies disappear once their full plugin is installed.
 paths=$(grep -rn 'plugins/devhome/skills/[a-z<]' "$h" --include='*.md' | grep -v "^$h/plugins/devhome/skills/" || true)

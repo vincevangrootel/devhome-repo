@@ -61,7 +61,7 @@ wiki/
 ---
 type: Repo
 title: <repo>
-description: One sentence; it also goes into the root index.md.
+description: "One sentence; it also goes into the root index.md."
 tags: [<repo>]
 status: draft
 generated: { by: claude-code/<model>, at: "YYYY-MM-DDTHH:MM:SSZ" }
@@ -81,7 +81,7 @@ Three to five lines, dated: the last thing done, the next step.
 
 ## Open
 
-- Items waiting on {{OWNER}} or on someone else.
+- Items waiting on {{OWNER}} or on someone else. Never "merge branch x": that is out of date the moment it happens.
 
 ## Working in it
 
@@ -99,7 +99,7 @@ Keep it short: it is a map, not a copy. "Where we left off" goes stale first; up
 ---
 type: Decision
 title: <repo>, decisions
-description: What {{OWNER}} decided for <repo> and why.
+description: "What {{OWNER}} decided for <repo> and why."
 tags: [<repo>, decision]
 status: draft
 generated: { by: claude-code/<model>, at: "YYYY-MM-DDTHH:MM:SSZ" }
@@ -140,7 +140,7 @@ Every page starts with a YAML header:
 ---
 type: Repo                  # required; Repo, Decision, How-to, Setup, Lesson, Reference
 title: my-app
-description: One sentence; it also goes into index.md.
+description: "One sentence; it also goes into index.md."   # always quoted: a colon in it breaks the header
 tags: [my-app]
 status: draft               # draft | stable | deprecated
 generated: { by: claude-code/<model>, at: "YYYY-MM-DDTHH:MM:SSZ" }
@@ -164,7 +164,7 @@ sources:
 1. Save the source in `references/` as it came, named `YYYY-MM-DD-<short-name>.<ext>`, unless it already lives in git (a pull request, a commit, a repo doc): then cite that.
 2. Update every page the source touches.
 3. Keep `index.md` in step: one line per repo folder and per topic page, with its `description`.
-4. Add an entry to `log.md` under today's date.
+4. Add an entry at the top of `log.md`, under today's date.
 
 ## Query
 

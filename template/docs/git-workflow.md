@@ -33,11 +33,11 @@ How every agent moves a change from idea to the default branch, in every repo th
 - **Worktrees inside the clone** keep every repo's work in one place and let several agents work in one repo at once without stepping on each other (Matt Pocock's home repo pattern).
 - **The human decides merges by default** because the default branch is what deploys and what every other agent starts from. Agent merge exists for repos where the checks are strong enough to trust; choosing it is the owner's call, written down, never drift.
 - **Checking the merge on GitHub** first, because "it's merged" can be wrong (a failed merge, the wrong pull request, a merge queue still running), and cleanup after a false merge deletes unmerged work.
-- **Agents delete merged branches themselves** because a merged branch is safe to drop by definition, and leftover branches and worktrees are how a setup rots. `-d` and a plain `worktree remove` refuse when it is not safe, so the git guard and git itself stop mistakes.
+- **Agents delete merged branches themselves** because a merged branch is safe to drop by definition, and leftover branches and worktrees are how a setup rots. A plain `worktree remove` refuses when there are uncommitted changes. `-d` is a weaker check than it looks: for a pushed branch git compares with its remote copy, not with `main`. The check in step 5 is what makes the delete safe, so never skip it.
 
 ## What the git guard blocks
 
-`.claude/hooks/block-dangerous-git.sh` blocks force-push, hard reset, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes, and rewriting history with `git filter-branch` or `git filter-repo`. To run one anyway, ask {{OWNER}} for that exact command; after an explicit yes, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
+`plugins/devhome/hooks/block-dangerous-git.sh`, active in every repo, blocks force-push, hard reset, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes, and rewriting history with `git filter-branch` or `git filter-repo`. To run one anyway, ask {{OWNER}} for that exact command; after an explicit yes, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
 
 ## Weekly tidy (optional)
 

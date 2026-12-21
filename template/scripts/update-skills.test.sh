@@ -42,10 +42,10 @@ jq -e '.sets[0].skills == ["a","b"] and (.sets[0].commit | length) == 40' "$h/pl
 grep -q 'MIT License' "$h/plugins/devhome/THIRD-PARTY-LICENSES.md" || fail "license text not kept"
 
 # Upstream moves on: a changes, b goes, c arrives (not bundled). The review shows a and b only and writes nothing.
-skill a "first, changed"; rm -r "$t/up/skills/b"; skill c "third"
+skill a "first, changed"; echo 'echo hi' > "$t/up/skills/a/run.sh"; rm -r "$t/up/skills/b"; skill c "third"
 g "$t/up" add -A; g "$t/up" commit -qm two
 before=$(snap); review
-has '^changed  a'; has '^removed  b'; has '== 0 new, 1 changed, 1 removed'
+has '^changed  a'; has '^removed  b'; has '== 0 new, 1 changed, 1 removed'; has '^a/run.sh (1 lines)'
 [ "$(snap)" = "$before" ] || fail "second review run wrote into the home repo"
 sh "$h/scripts/update-skills.sh" --apply "$stage" > /dev/null
 [ ! -e "$h/plugins/devhome/skills/b" ] && [ ! -e "$h/.claude/skills/b" ] || fail "removed skill b or its link is still there"

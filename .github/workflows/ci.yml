@@ -19,6 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4.3.0
       - name: shellcheck
-        run: shellcheck test.sh template/scripts/*.sh template/.claude/hooks/*.sh
+        run: shellcheck test.sh template/scripts/*.sh template/plugins/devhome/hooks/*.sh
       - name: kit test
         run: sh test.sh

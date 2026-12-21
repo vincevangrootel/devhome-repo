@@ -57,13 +57,13 @@ my-home/                       private; start every agent session here
 ├── CODING-STANDARDS.md        one bar for every repo you own
 ├── GLOSSARY.md                your words, so agents use them
 ├── .claude/
-│   ├── settings.json          git guard hook; devhome plugin off here (it loads via links)
-│   ├── hooks/block-dangerous-git.sh
+│   ├── settings.json          git guard on; devhome plugin off here (it loads via links)
 │   └── skills/                one link per plugin skill
 ├── .claude-plugin/marketplace.json
 ├── .github/workflows/ci.yml   shellcheck + self-tests
 ├── plugins/devhome/              shared skills, one plugin installed once per machine
 │   ├── THIRD-PARTY-LICENSES.md
+│   ├── hooks/                 the git guard, active in every repo
 │   ├── skills.sources.json    which starter skills come from which set, last fetch
 │   └── skills/
 │       ├── setup-repo/        onboard or repair a repo

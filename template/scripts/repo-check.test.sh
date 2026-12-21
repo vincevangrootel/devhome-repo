@@ -43,6 +43,12 @@ printf 'see docs/agents/\n' > "$t/repos/good/AGENTS.md"; out=$(run); check 'NO-W
 printf 'Decisions: home wiki/good/\n' > "$t/repos/good/AGENTS.md"; out=$(run); check 'NO-POINTER good'
 printf 'see docs/agents/\nDecisions: home wiki/good/\n' > "$t/repos/good/AGENTS.md"
 
+# A leftover "merge the setup branch" item on a wiki page.
+none 'WIKI-MERGE'
+# shellcheck disable=SC2016 # literal backticks, nothing to expand
+printf -- '- Merge `claude/setup-repo` (Sam)\n' > "$t/home/wiki/good/index.md"; out=$(run); check 'WIKI-MERGE good'
+: > "$t/home/wiki/good/index.md"
+
 # A copied plugin skill is a duplicate, unless the repo says it is its own copy.
 mkdir -p "$t/repos/good/.claude/skills/s1"; : > "$t/repos/good/.claude/skills/s1/SKILL.md"
 out=$(run); check 'DUPLICATE good/s1'
