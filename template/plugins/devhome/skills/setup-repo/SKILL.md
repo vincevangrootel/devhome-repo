@@ -14,12 +14,12 @@ Talk to the user directly ("you"), not about them by name; {{OWNER}} in this fil
 
 Input: a repo name or a git URL. `T` is this skill's `templates/` folder. `HOME_REPO` is `"{{HOME}}"`. `ROOT` is `"{{REPOS}}"`. Quote paths.
 
-**During first setup** (`SETUP.md` of the kit, step 4) there is one difference: register the repo with a commit on the home repo's `main` instead of on a branch (step 5), because the home repo is still being made. Everything else is the same.
+**During first setup** (`SETUP.md` of the kit, step 4) there are two differences. Register the repo with a commit on the home repo's `main` instead of on a branch (step 5), because the home repo is still being made. And {{OWNER}}'s yes there covers pushing `claude/setup-repo` and opening its pull request. Everything else is the same.
 
 ## Hard rules
 
 - Work on a branch, never on the default branch: `claude/setup-repo` in a worktree at `<repo>/.worktrees/claude-setup-repo`.
-- Never push, merge, delete or change access. End by reporting; {{OWNER}} decides. The one exception is the standing one in `HOME_REPO/GUARDRAILS.md`: once {{OWNER}} has merged a branch this skill made, do steps 5 and 6 of `HOME_REPO/docs/git-workflow.md` in full, without asking again: check that the merge landed, remove the worktree, `git branch -d`, delete the remote branch, and pull the default branch.
+- Never push (except during first setup, above), merge, delete or change access. End by reporting; {{OWNER}} decides. The one exception is the standing one in `HOME_REPO/GUARDRAILS.md`: once {{OWNER}} has merged a branch this skill made, do steps 5 and 6 of `HOME_REPO/docs/git-workflow.md` in full, without asking again: check that the merge landed, remove the worktree, `git branch -d`, delete the remote branch, and pull the default branch.
 - Public repos (`gh repo view --json visibility`): nothing private goes into the files.
 - Never read `.env` or other secret files. Secrets are named by password-manager vault and item title only.
 

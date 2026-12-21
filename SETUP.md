@@ -98,7 +98,8 @@ Say in one plain sentence what each piece is as you make it.
 6. **Links and scripts**, so the skills also load inside the home repo:
    ```sh
    chmod +x plugins/devhome/hooks/block-dangerous-git.sh scripts/*.sh
-   cd .claude/skills && for l in *; do [ -e "$l" ] || rm -f "$l"; done; for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done
+   find .claude/skills -type l ! -exec test -e {} \; -exec rm {} \;
+   for d in plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e ".claude/skills/$s" ] || ln -s "../../plugins/devhome/skills/$s" ".claude/skills/$s"; done
    ```
 7. **Wiki**: `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log what the user chose, "Source: setup chat", and one line that says which kit version this came from: the version in `plugins/devhome/.claude-plugin/plugin.json` and `git -C KIT rev-parse HEAD` (Update needs it). First entry in `wiki/log.md`. Take times from `date -u +%Y-%m-%dT%H:%M:%SZ`.
 8. **Test, then commit.** `sh scripts/repo-check.test.sh`, `sh scripts/update-skills.test.sh` and `sh scripts/guard.test.sh` must each print `ok`. Then commit everything as `Set up home repo`. If a commit gets the wrong name, say so and ask; never rewrite history on your own.
@@ -115,16 +116,16 @@ Go straight on to step 4.
 
 ## Step 4. First repo
 
-Prepare first, read-only: read `<HOME>/plugins/devhome/skills/setup-repo/SKILL.md` and do its detection for their most active repo. Then send one message:
+Prepare first, read-only: read `<HOME>/plugins/devhome/skills/setup-repo/SKILL.md` and do its detection for their most active repo, `gh repo view` included: the remote address alone does not tell whether it is on GitHub. Then send one message:
 
 - **It is built**: what was made, and what the tests printed. One line each.
 - **1. Put the home repo on GitHub, as a private repo?** Recommend yes: it is the backup, and how other computers get it. Show the command: `gh repo create <name> --private --source "<HOME>" --push`. Without GitHub, say how to add a remote later.
-- **2. Set up `<repo>` now?** Recommend yes. Say what it adds (a few small files on a branch, so agents know how to test it, where its issues are and who merges), and ask that skill's questions here, in the same message.
+- **2. Set up `<repo>` now?** Recommend yes. Say what it adds (a few small files, so agents know how to test it, where its issues are and who merges) and how it arrives: a branch, pushed, with a pull request for them to merge. For a website, say that checking it downloads a test browser. Ask that skill's questions here, in the same message. Their yes covers all of it.
 
 Then do what they said yes to:
 
 - **GitHub:** run it, and check that `gh repo view --json visibility` says `PRIVATE`. If the name is taken, ask for another.
-- **The repo:** follow the `setup-repo` skill from that file. One difference while setup is running: register the repo in the home repo with a commit on `main`, not on a branch, and push it if they said yes to GitHub. The changes in the repo itself stay on their branch, `claude/setup-repo`. Offer to push that and open a pull request.
+- **The repo:** follow the `setup-repo` skill from that file. One difference while setup is running: register the repo in the home repo with a commit on `main`, not on a branch, and push it if they said yes to GitHub. The changes in the repo itself stay on their branch, `claude/setup-repo`: push it and open the pull request. Not on GitHub: leave the branch, and ask in step 5 whether to merge it.
 
 ## Step 5. Walk-through
 
@@ -135,7 +136,7 @@ One last message. **Check before you send it that it holds all of these**, also 
 3. **What to expect**: they decide every merge; the agent asks before it deletes, publishes or spends; "done" comes with proof; `/wrap-up` at the end of a session saves where they left off.
 4. **Try it now**: the exact command to start (`cd "<HOME>" && claude`), and one small real task to paste, for a repo of theirs, that you saw while looking around ("In <repo>, ..."). It needs a new session, because the skills load at the start.
 5. **Next**: `/setup-repo <name>` for each repo that is left, one at a time. Later, if they want more skills: `docs/skills.md`, The full plugins.
-6. **Clean up**: ask whether you may delete the kit clone (`KIT`) and any helper files you made outside the home repo.
+6. **Clean up**, the only question, at the very end: may you delete the kit clone (`KIT`) and any helper files you made outside the home repo? If something else really needs an answer, number them, so that "yes" accepts them all. Anything optional is under Next, not a question.
 
 ## Update
 

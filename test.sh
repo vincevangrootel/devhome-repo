@@ -36,10 +36,19 @@ bad=$(grep -rnE '^(title|description): [^"].*: ' "$h/wiki" || true)
 [ -z "$bad" ] || fail "unquoted colon in a wiki header: $bad"
 
 # SETUP step 3.6 and 3.8: link skills, executable bits, commit.
-link() { (cd "$h/.claude/skills" && for d in ../../plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e "$s" ] || ln -s "../../plugins/devhome/skills/$s" "$s"; done); }
-link; link  # twice: must be safe to rerun
+# The commands come from SETUP.md itself, and also run in zsh, the default shell on a Mac.
+sed -n '/^   chmod +x plugins/,/```/p' "$kit/SETUP.md" | sed -e '/```/d' -e 's/^   //' > "$t/link.sh"
+[ -s "$t/link.sh" ] || fail "SETUP 3.6 commands not found"
+for s in sh zsh; do
+  command -v "$s" > /dev/null || continue
+  find "$h/.claude/skills" -type l -exec rm {} +
+  (cd "$h" && "$s" -e "$t/link.sh") || fail "the SETUP 3.6 commands do not run in $s"
+  ln -s nowhere "$h/.claude/skills/gone"
+  (cd "$h" && "$s" -e "$t/link.sh") || fail "the SETUP 3.6 commands cannot run twice in $s"
+  [ ! -L "$h/.claude/skills/gone" ] || fail "SETUP 3.6 left a dead link in $s"
+  [ -e "$h/.claude/skills/wrap-up/SKILL.md" ] || fail "SETUP 3.6 did not link the skills in $s"
+done
 [ -z "$(find "$h/plugins" -type l)" ] || fail "stray link inside plugins/"
-chmod +x "$h/plugins/devhome/hooks/block-dangerous-git.sh" "$h"/scripts/*.sh
 git init -q -b main "$h"; git -C "$h" add -A
 git -C "$h" -c user.name=t -c user.email=t@example.invalid commit -q -m 'Set up home repo'
 
@@ -106,7 +115,7 @@ done
 c="$t/noset"; cp -R "$h" "$c"
 # shellcheck disable=SC2016 # literal backticks, nothing to expand
 sed -n '/^   f=plugins/,/```/p' "$kit/SETUP.md" | sed -e '/```/d' -e 's/^   //' -e 's/<set>/pstack/' > "$t/noset.sh"
-(cd "$c" && sh -e "$t/noset.sh") || fail "the SETUP 3.3 commands do not run"
+(cd "$c" && "$(command -v zsh || command -v sh)" -e "$t/noset.sh") || fail "the SETUP 3.3 commands do not run"
 [ "$(jq -r '.sets[] | select(.set == "pstack") | .skills | length' "$c/plugins/devhome/skills.sources.json")" = 0 ] || fail "SETUP 3.3 did not empty the set"
 [ ! -e "$c/plugins/devhome/skills/typescript-best-practices" ] || fail "SETUP 3.3 left a starter copy"
 [ -e "$c/plugins/devhome/skills/triage" ] || fail "SETUP 3.3 removed another set's skill"
