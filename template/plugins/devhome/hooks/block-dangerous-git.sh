@@ -19,17 +19,18 @@ TEXT=$(printf '%s\n' "$COMMAND" | sed -e ':a' -e '/\\$/{' -e 'N' -e 's/\\\n/ /' 
 # ARGS is anything between the subcommand and the flag, up to the next ; & or |,
 # so a flag at the end counts and a flag of the next command does not.
 ARGS='([^;&|]* )?'
+# ALL is the whole folder or a parent (. ./ .. ../..), not one file such as .mcp.json or ../a.txt.
+ALL='(\.\./)*\.\.?/?([^a-zA-Z0-9_./-]|$)'
 for pattern in \
   "reset ${ARGS}--hard" \
   "clean ${ARGS}(-[a-zA-Z]*f|--force)" \
   "branch ${ARGS}(-[a-zA-Z]*[Df]|--force)" \
   "worktree remove ${ARGS}(-f|--force)" \
-  "checkout ${ARGS}(-f|--force|\.( |\$))" \
-  'checkout (-- )?\.' \
-  'restore \.' \
+  "checkout ${ARGS}(-f|--force|${ALL})" \
+  "restore ${ALL}" \
   'filter-(branch|repo)' \
   "push ${ARGS}(-[a-zA-Z]*f|--force)" \
-  'push .*\+[^ ]'
+  "push [^;&|]*[ \"']\+[^ ]"
 do
   if printf '%s\n' "$TEXT" | grep -qE "$pattern"; then
     # shellcheck disable=SC2254 # APPROVED is a pattern on purpose
