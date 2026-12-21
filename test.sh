@@ -124,7 +124,7 @@ sed -n '/^   f=plugins/,/```/p' "$kit/SETUP.md" | sed -e '/```/d' -e 's/^   //' 
 grep -q '^## Day to day' "$h/docs/how-it-works.md" || fail "SETUP step 5 needs the Day to day table"
 grep -q '^## Update' "$kit/SETUP.md" || fail "README points to Update in SETUP.md"
 for f in $(grep -oE '\]\((template/[^)]*|LICENSE)\)' "$kit/README.md" | tr -d '])('); do [ -e "$kit/$f" ] || fail "README links to a missing file: $f"; done
-for f in $(grep -oE 'KIT/template/[A-Za-z0-9_./-]+' "$kit/SETUP.md" | sed 's/[.]$//' | sort -u); do [ -e "$kit/${f#KIT/}" ] || fail "SETUP points to a missing file: $f"; done
+grep -oE 'KIT/template/[A-Za-z0-9_./-]+' "$kit/SETUP.md" | sed 's/[.]$//' | sort -u | while IFS= read -r f; do [ -e "$kit/${f#KIT/}" ] || fail "SETUP points to a missing file: $f"; done
 
 # repo-check in the fresh home repo: one pointed repo, not set up yet, must be reported.
 git init -q "$t/repos/app"
