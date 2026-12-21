@@ -97,10 +97,11 @@ if git -C "$HOME_REPO" rev-parse >/dev/null 2>&1; then
 fi
 want=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json")
 if [ -f "$PLUGINS_JSON" ]; then
-  have=$(jq -r '.plugins["devhome@devhome"][0].version // empty' "$PLUGINS_JSON")
-  if [ -z "$have" ]; then say "NOT-INSTALLED devhome@devhome on this machine"
-  elif [ "$have" != "$want" ]; then say "OLD-INSTALL devhome@devhome $have, checkout has $want"
-  fi
+  # One entry per install: a local or project install has its own version and projectPath.
+  jq -r --arg want "$want" '(.plugins["devhome@devhome"] // []) as $all
+    | if $all == [] then "NOT-INSTALLED devhome@devhome on this machine"
+      else $all[] | select(.version != $want)
+        | "OLD-INSTALL devhome@devhome \(.version)\(if .projectPath then " in " + .projectPath else "" end), checkout has \($want)" end' "$PLUGINS_JSON"
 fi
 }
 

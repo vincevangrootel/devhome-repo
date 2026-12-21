@@ -21,6 +21,7 @@ for pattern in \
   'checkout \.' \
   'checkout -- \.' \
   'restore \.' \
+  'filter-(branch|repo)' \
   'push --force' \
   'push -f( |$)' \
   'push .*\+[^ ]'

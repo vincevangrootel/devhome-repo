@@ -7,7 +7,8 @@ guard() { printf '{"tool_input":{"command":"%s"}}' "$1" | sh "$hook" 2>/dev/null
 
 for c in 'git push --force' 'git push -f origin main' 'git push origin +main' 'git -C x reset --hard' \
          'git clean -fd' 'git branch -D x' 'git branch -d -f x' 'git worktree remove --force x' \
-         'git checkout .' 'git checkout -- .' 'git restore .'; do
+         'git checkout .' 'git checkout -- .' 'git restore .' \
+         'git filter-branch -f --env-filter x' 'git -C x filter-repo --force'; do
   guard "$c"; [ $? -eq 2 ] || fail "guard let through: $c"
 done
 for c in 'git push' 'git push -u origin claude/x' 'git status' 'git branch -d x' 'git worktree remove x' \

@@ -35,7 +35,7 @@ Private by default. Public only by explicit exception. Before writing to a publi
 
 ## Git
 
-`.claude/hooks/block-dangerous-git.sh` blocks force-push, hard resets, `git clean -f`, force-deleting a branch, force-removing a worktree, and discarding all changes with checkout or restore. To run one anyway: ask {{OWNER}} in chat for that exact command, and only after an explicit yes, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
+`.claude/hooks/block-dangerous-git.sh` blocks force-push, hard resets, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes with checkout or restore, and rewriting history with `git filter-branch` or `git filter-repo`. To run one anyway: ask {{OWNER}} in chat for that exact command, and only after an explicit yes, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
 
 ## Truth
 
