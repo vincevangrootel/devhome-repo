@@ -101,7 +101,7 @@ Say in one plain sentence what each piece is as you make it.
    find .claude/skills -type l ! -exec test -e {} \; -exec rm {} \;
    for d in plugins/devhome/skills/*/; do s=$(basename "$d"); [ -e ".claude/skills/$s" ] || ln -s "../../plugins/devhome/skills/$s" ".claude/skills/$s"; done
    ```
-7. **Wiki**: `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log what the user chose, "Source: setup chat", and one line that says which kit version this came from: the version in `plugins/devhome/.claude-plugin/plugin.json` and `git -C KIT rev-parse HEAD` (Update needs it). First entry in `wiki/log.md`. Take times from `date -u +%Y-%m-%dT%H:%M:%SZ`.
+7. **Wiki**: `wiki/<HOME_NAME>/index.md` and `decisions.md`, in the format of `wiki/README.md`. Log what the user chose, "Source: setup chat", and one line that says which kit version this came from: the version in `plugins/devhome/.claude-plugin/plugin.json` and `git -C KIT rev-parse HEAD` (Update needs it). Take times from `date -u +%Y-%m-%dT%H:%M:%SZ`.
 8. **Test, then commit.** `sh scripts/repo-check.test.sh`, `sh scripts/update-skills.test.sh` and `sh scripts/guard.test.sh` must each print `ok`. Then commit everything as `Set up home repo`. If a commit gets the wrong name, say so and ask; never rewrite history on your own.
 9. **Install the plugin**, once per computer (Claude Code), so the skills and the git guard work in every repo:
    ```sh
@@ -145,5 +145,5 @@ For a home repo that was made with this kit. It is the user's own now: their cha
 1. Get the kit (above). Find the kit commit the home repo came from in `wiki/<HOME_NAME>/decisions.md`. If it is not there, compare with `KIT/template/` directly.
 2. `git -C KIT diff <that commit> HEAD -- template/` shows what is new. Skip the bundled starter skills: `sh scripts/update-skills.sh` in the home repo handles those.
 3. Show the user what is new and what it does for them, in a few lines, and which of their own changes it touches. **Stop until they say yes.**
-4. On a branch in the home repo (`docs/git-workflow.md`): bring the changes in with the placeholders filled, keep what the user changed, run the three self-tests, and set the new kit version and commit in `wiki/<HOME_NAME>/decisions.md`.
+4. On a branch in the home repo (`docs/git-workflow.md`): bring the changes in with the placeholders filled, keep what the user changed, keep a file the kit dropped unless the user says to delete it, run the three self-tests, and set the new kit version and commit in `wiki/<HOME_NAME>/decisions.md`.
 5. After they merge it: `claude plugin marketplace update devhome && claude plugin update devhome@devhome`. If the block in `plugins/devhome/skills/setup-repo/templates/agents-block.md` changed, offer the same change for each repo's `AGENTS.md`, on a branch per repo.

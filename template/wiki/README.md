@@ -47,7 +47,6 @@ Where it lives: a staged workflow is part of the repo that does the work (or a r
 wiki/
 ├── README.md       these rules (not a page)
 ├── index.md        bundle header (okf_version "0.3"), then one line per repo and page
-├── log.md          history of the wiki itself, newest date first
 ├── references/     raw sources as they came in; never edited
 └── <repo>/
     ├── index.md     start here
@@ -166,11 +165,10 @@ sources:
 1. Save the source in `references/` as it came, named `YYYY-MM-DD-<short-name>.<ext>`, unless it already lives in git (a pull request, a commit, a repo doc): then cite that.
 2. Update every page the source touches.
 3. Keep `index.md` in step: one line per repo folder and per topic page, with its `description`.
-4. Add an entry in `log.md` directly under its `New entries` line, under today's date.
 
 ## Query
 
-Answer from the wiki first, citing pages. If the answer is worth keeping, save it in the right repo folder and log it.
+Answer from the wiki first, citing pages. If the answer is worth keeping, save it in the right repo folder.
 
 ## Lint
 
