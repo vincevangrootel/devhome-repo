@@ -71,9 +71,9 @@ while IFS= read -r repo; do
   done
 done
 
-# A wiki item about merging a setup branch is out of date the moment it is merged.
+# A wiki item about merging a branch or pull request is out of date the moment it is merged.
 for f in "$HOME_REPO"/wiki/*/index.md; do
-  grep -qsE 'Merge.*claude/(setup-repo|register-)' "$f" && say "WIKI-MERGE $(basename "$(dirname "$f")"): index.md lists merging a setup branch; remove the item"
+  grep -qsE 'Merge .*(claude/|pull request #?[0-9]|PR #?[0-9]|/pull/[0-9])' "$f" && say "WIKI-MERGE $(basename "$(dirname "$f")"): index.md lists merging a branch or pull request; remove the item"
 done
 
 # A starter skill whose full set is installed as its own plugin loads twice: remove the starter copy.
