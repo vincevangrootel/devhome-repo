@@ -6,6 +6,7 @@ How every agent moves a change from idea to the default branch, in every repo th
 
 1. **One task, one worktree, one branch.** Name the branch `<agent>/<task>` (for example `claude/invoice-parser`). The worktree lives inside the repo's clone at `.worktrees/<branch with / as ->`:
    ```sh
+   git -C "<repo>" fetch --prune origin   # skip without a remote; else you start from an old main
    git -C "<repo>" worktree add ".worktrees/claude-invoice-parser" -b claude/invoice-parser origin/main
    ```
    `.worktrees/` is in the clone's `.git/info/exclude`, so it never shows in `git status`. Never work on the default branch directly; parallel agents each get their own worktree.
@@ -37,7 +38,7 @@ How every agent moves a change from idea to the default branch, in every repo th
 
 ## What the git guard blocks
 
-`plugins/devhome/hooks/block-dangerous-git.sh`, active in every repo, blocks force-push, hard reset, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes, clearing the stash, deleting a ref, and rewriting history with `git filter-branch` or `git filter-repo`. To run one anyway, stop, say what would be lost and ask {{OWNER}} for that exact command. The request that led to the block is not the yes. After an explicit yes in a new message, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
+`plugins/devhome/hooks/block-dangerous-git.sh`, active in every repo, blocks force-push, hard reset, `git clean -f`, force-deleting a branch, force-removing a worktree, discarding all changes, clearing the stash, deleting a ref, and rewriting history with `git filter-branch` or `git filter-repo`. Restoring a whole folder (`git restore src`) counts too; named files do not. One approval covers one command: whatever is chained after it is still checked. To run one anyway, stop, say what would be lost and ask {{OWNER}} for that exact command. The request that led to the block is not the yes. After an explicit yes in a new message, rerun it with `GIT_GUARD_APPROVED=1` in front. One yes covers one command.
 
 ## Weekly tidy (optional)
 

@@ -81,7 +81,7 @@ Three to five lines, dated: the last thing done, the next step.
 
 ## Open
 
-- Items waiting on {{OWNER}} or on someone else. Never "merge branch x": that is out of date the moment it happens.
+- Items waiting on {{OWNER}} or on someone else. Never that a branch or pull request waits for a review or a merge: that is out of date the moment it happens.
 
 ## Working in it
 
@@ -121,7 +121,7 @@ generated: { by: claude-code/<model>, at: "YYYY-MM-DDTHH:MM:SSZ" }
 - **Source:** pull request, commit, doc, or "chat with {{OWNER}}".
 ```
 
-- Newest entry first. One entry per decision; a later decision that reverses one adds a new entry and marks the old one "Superseded by YYYY-MM-DD".
+- Newest entry first: a new one goes directly under `## Log`. One entry per decision; a later decision that reverses one adds a new entry and marks the old one "Superseded by YYYY-MM-DD".
 - Only real decisions: something {{OWNER}} chose, or a choice a merged pull request or doc states. Never invent a reason; write "not recorded" instead.
 - When a log passes about 30 entries, move older entries to `decisions-archive.md` rather than splitting into one file per decision.
 
@@ -164,7 +164,7 @@ sources:
 1. Save the source in `references/` as it came, named `YYYY-MM-DD-<short-name>.<ext>`, unless it already lives in git (a pull request, a commit, a repo doc): then cite that.
 2. Update every page the source touches.
 3. Keep `index.md` in step: one line per repo folder and per topic page, with its `description`.
-4. Add an entry at the top of `log.md`, under today's date.
+4. Add an entry in `log.md` directly under its `New entries` line, under today's date.
 
 ## Query
 

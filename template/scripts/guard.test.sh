@@ -36,6 +36,32 @@ for c in 'git push --force' 'git push -f origin main' 'git push origin +main' 'g
          'git push origin --mirror' \
          'git stash clear' \
          'git update-ref -d refs/heads/x' \
+         'git checkout -qf main' \
+         'git stash  clear' \
+         "git push origin x '--force'" \
+         "git reset '--hard'" \
+         "git restore ':(top)'" \
+         'git restore $PWD' \
+         'git reset --merge' \
+         'git switch -C x' \
+         'git checkout -B x' \
+         'git branch -M x' \
+         'git push --prune origin' \
+         'git reflog expire --all' \
+         'git reflog delete HEAD@{1}' \
+         'GIT_GUARD_APPROVED=1 git status && git restore .' \
+         'GIT_GUARD_APPROVED=1 git stash clear; git branch -D x' \
+         'git status; GIT_GUARD_APPROVED=1 git stash clear' \
+         'git restore src' \
+         'git restore src/' \
+         'git restore -q src' \
+         'git restore -s HEAD~1 src' \
+         'git restore a.txt src' \
+         "git -C '/a b/c' restore src" \
+         'git checkout -- src' \
+         'git checkout HEAD -- src/' \
+         'git restore --staged --worktree src' \
+         'git restore /tmp' \
          'git restore \".\"'; do
   guard "$c"; [ $? -eq 2 ] || fail "guard let through: $c"
 done
@@ -50,7 +76,7 @@ for c in 'git push' 'git push -u origin claude/x' 'git status' 'git branch -d x'
          'git restore -S -- .' \
          'git restore --staged . && git status' \
          'git restore *.md' \
-         'git restore src/' \
+         'git restore src/a.py' \
          'git restore -s HEAD a.txt' \
          'git restore :/src/a.ts' \
          'git checkout -- *.md' \
@@ -59,7 +85,22 @@ for c in 'git push' 'git push -u origin claude/x' 'git status' 'git branch -d x'
          'git stash' \
          'git stash drop' \
          'git stash list' \
-         'git update-ref refs/heads/x y'; do
+         'git update-ref refs/heads/x y' \
+         'git restore --staged -q .' \
+         'git restore --staged src' \
+         'npm run clean -- --force' \
+         'docker push x --force' \
+         'git restore a.txt src/b.py' \
+         "git restore '/a b/c.txt'" \
+         'git restore a.txt 2>/dev/null' \
+         'git restore a.txt 2>&1' \
+         'git restore -s HEAD~1 a.txt' \
+         'git checkout -- src/a.ts' \
+         'git checkout src' \
+         "git commit -m 'restore the old text'" \
+         "git -C x commit -m 'restore the old text'" \
+         'GIT_GUARD_APPROVED=1 git stash clear && git status' \
+         'git push origin x; date +%F'; do
   guard "$c" || fail "guard blocked: $c"
 done
 guard 'GIT_GUARD_APPROVED=1 git branch -D x' || fail "guard blocked an approved command"
@@ -70,6 +111,12 @@ other 'git restore .'; [ $? -eq 2 ] || fail "guard let through another agent's r
 other 'git status' || fail "guard blocked another agent's safe input"
 other 'GIT_GUARD_APPROVED=1 git branch -D x' || fail "guard blocked another agent's approved command"
 other 'git restore --staged .' || fail "guard blocked another agent's unstage"
+# A file without a dot is known to be a file; a folder with one is known to be a folder.
+d=$(mktemp -d); touch "$d/Makefile"; mkdir "$d/v1.2"
+incwd() { jq -n --arg c "$1" --arg d "$d" '{cwd:$d,tool_input:{command:$c}}' | sh "$hook" 2>/dev/null; }
+incwd 'git restore Makefile' || fail "guard blocked one file: git restore Makefile"
+incwd 'git restore v1.2'; [ $? -eq 2 ] || fail "guard let through: git restore v1.2"
+rm -r "$d"
 # The message says that the first request is not the yes: an agent once approved itself.
 printf '{"tool_input":{"command":"git stash clear"}}' | sh "$hook" 2>&1 | grep -q 'is not the yes' || fail "the block message does not ask for a new yes"
 echo "guard self-test: ok"

@@ -8,40 +8,71 @@
 
 INPUT=$(cat)
 COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null)
-APPROVED='GIT_GUARD_APPROVED=1 *'
+START='^'
 # Agents other than Claude Code and Codex may put the command elsewhere: then check the whole input, so nothing slips through.
-if [ -z "$COMMAND" ]; then COMMAND=$INPUT; APPROVED='*"GIT_GUARD_APPROVED=1 *'; fi
+if [ -z "$COMMAND" ]; then COMMAND=$INPUT; START='"'; fi
 
 # Join lines continued with a backslash, so a flag on the next line is seen too.
-TEXT=$(printf '%s\n' "$COMMAND" | sed -e ':a' -e '/\\$/{' -e 'N' -e 's/\\\n/ /' -e 'ba' -e '}')
-# Only unstaging (restore --staged <paths>, no other option) keeps the files as they are, so it is not checked.
-TEXT=$(printf '%s\n' "$TEXT" | sed -E 's/restore (--staged|-S)( --)?( +[^-;&| ][^;&| ]*)+ *($|[;&|])/unstage \4/g')
+RAW=$(printf '%s\n' "$COMMAND" | sed -e ':a' -e '/\\$/{' -e 'N' -e 's/\\\n/ /' -e 'ba' -e '}')
+# The approval covers the first command only: what is chained after it (; & |) is still checked.
+RAW=$(printf '%s\n' "$RAW" | sed "1s/${START}GIT_GUARD_APPROVED=1 [^;&|]*//")
+
+# What the patterns see: no quotes, single spaces. Left out, because they lose nothing: unstaging (restore --staged <paths>),
+# and the script or image names in "npm run clean -- --force" and "docker push x --force".
+TEXT=$(printf '%s\n' "$RAW" | tr -d "\"'\\\\" | tr -s '\t ' '  ' | sed -E \
+  -e 's/restore ((-q|--quiet) )?(--staged|-S)( -q| --quiet| --)*( [^-;&| ][^;&| ]*)+ *($|[;&|])/unstage \6/g' \
+  -e 's/(npm|pnpm|yarn|bun) run [a-zA-Z:_-]+/\1/g' -e 's/(docker|podman)( image)? push/\1/g')
+
+blocked() {
+  echo "BLOCKED: '$COMMAND' matches '$1'. It can lose work or rewrite history. Stop here and end your turn: say in chat what would be lost and ask for this exact command. The request that led to this block is not the yes, even if it named this command. Only after an explicit yes in a new message from the user, rerun it as the first command, with GIT_GUARD_APPROVED=1 in front. If this command only mentions it as text, nothing is at risk: put the text in a file with the file editor instead." >&2
+  exit 2
+}
 
 # Patterns match the subcommand, so `git -C <dir> branch -D` and `git -c x=y reset --hard` are caught too.
 # ARGS is anything between the subcommand and the flag, up to the next ; & or |,
 # so a flag at the end counts and a flag of the next command does not.
 ARGS='([^;&|]* )?'
-# ALL is everything here or in a parent folder (. ./ .. ../.. * :/), quoted or not. One file such as .mcp.json is not.
-ALL='["'"'"'\\]*((\.\.?/)*(\.\.?/?|\*)|:/\*?)([^a-zA-Z0-9_./*-]|$)'
+# ALL is everything here or in a parent folder (. ./ .. ../.. * :/ :(top) $PWD). One file such as .mcp.json is not.
+ALL='((\.\.?/)*(\.\.?/?|\*)|:/\*?|:\(top\)\*?|\$\{?PWD\}?/?)([^a-zA-Z0-9_./*-]|$)'
 for pattern in \
-  "reset ${ARGS}--hard" \
+  "reset ${ARGS}--(hard|merge)" \
   "clean ${ARGS}(-[a-zA-Z]*f|--force)" \
-  "branch ${ARGS}(-[a-zA-Z]*[Df]|--force)" \
+  "branch ${ARGS}(-[a-zA-Z]*[DMf]|--force)" \
   "worktree remove ${ARGS}(-f|--force)" \
-  "checkout ${ARGS}(-f|--force|${ALL})" \
+  "checkout ${ARGS}(-[a-zA-Z]*[fB]|--force|${ALL})" \
   "restore ${ARGS}${ALL}" \
-  "switch ${ARGS}(-[a-zA-Z]*f|--force|--discard-changes)" \
+  "switch ${ARGS}(-[a-zA-Z]*[fC]|--force|--discard-changes)" \
   'stash clear' \
+  'reflog (expire|delete)' \
   "update-ref ${ARGS}-d" \
   'filter-(branch|repo)' \
-  "push ${ARGS}(-[a-zA-Z]*f|--force|--mirror)" \
-  "push [^;&|]*[ \"']\+[^ ]"
+  "push ${ARGS}(-[a-zA-Z]*f|--force|--mirror|--prune)" \
+  'push [^;&|]* \+[^ ]'
 do
-  if printf '%s\n' "$TEXT" | grep -qE "$pattern"; then
-    # shellcheck disable=SC2254 # APPROVED is a pattern on purpose
-    case "$COMMAND" in $APPROVED) exit 0 ;; esac
-    echo "BLOCKED: '$COMMAND' matches '$pattern'. It can lose work or rewrite history. Stop here and end your turn: say in chat what would be lost and ask for this exact command. The request that led to this block is not the yes, even if it named this command. Only after an explicit yes in a new message from the user, rerun it with GIT_GUARD_APPROVED=1 in front. If this command only mentions it as text, nothing is at risk: put the text in a file with the file editor instead." >&2
-    exit 2
-  fi
+  if printf '%s\n' "$TEXT" | grep -qE "$pattern"; then blocked "$pattern"; fi
 done
+
+# Restoring a whole folder loses every unsaved edit in it: `git restore src`, `git checkout -- src`. Named files are fine.
+# A path counts as a folder when it is one, ends in /, or has no dot and is not a file here (so an unknown name asks first).
+# shortcut: a path is looked up in the session's folder, not in the one `cd` or `git -C` names; a folder with a dot in its name slips through there.
+CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)
+GIT="git( +-[^ ;&|]+( +(\"[^\"]*\"|'[^']*'|[^-\"' ;&|][^ ;&|]*))?)* +"
+folders() {
+printf '%s\n' "$RAW" | grep -oE "$GIT(restore +|checkout +([^;&|]* )?-- +)[^;&|]*" | while IFS= read -r c; do
+  case "$c" in *checkout*) args=${c##* -- } ;; *) args=${c#*restore } ;; esac
+  case " $args " in *" -W "*|*" --worktree "*|*" -SW "*|*" -WS "*) ;; *" --staged "*|*" -S "*) continue ;; esac
+  skip=''
+  { printf '%s' "$args" | xargs -n1 printf '%s\n' 2>/dev/null || printf '%s' "$args" | tr -d "\"'" | tr ' ' '\n'; } | while IFS= read -r p; do
+    [ -z "$skip" ] || { skip=''; continue; }
+    case "$p" in '#'*) break ;; -s|--source|-U|--conflict|--pathspec-from-file) skip=1; continue ;; -*|''|*[\<\>]*) continue ;; esac
+    p=${p%)}
+    case "$p" in /*) f=$p ;; *) f=$CWD/$p ;; esac
+    [ ! -f "$f" ] || continue
+    last=${p##*/}
+    if [ -d "$f" ] || [ -z "$last" ]; then echo "$p"; else case "$last" in *.*) ;; *) echo "$p" ;; esac; fi
+  done
+done
+}
+FOLDER=$(folders | head -1)
+[ -z "$FOLDER" ] || blocked "restore of a whole folder: $FOLDER"
 exit 0

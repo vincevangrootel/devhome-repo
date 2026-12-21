@@ -73,7 +73,7 @@ done
 
 # A wiki item about merging a branch or pull request is out of date the moment it is merged.
 for f in "$HOME_REPO"/wiki/*/index.md; do
-  grep -qsE 'Merge .*(claude/|pull request #?[0-9]|PR #?[0-9]|/pull/[0-9])' "$f" && say "WIKI-MERGE $(basename "$(dirname "$f")"): index.md lists merging a branch or pull request; remove the item"
+  grep -qsiE '(^|[^a-z])merge .*(claude/|pull request #?[0-9]|PR #?[0-9]|/pull/[0-9])|(claude/|pull request|PR #?[0-9]|/pull/[0-9]).*waits? (for|on) |waiting (for|on) .*(merge|review)|review the open pull requests' "$f" && say "WIKI-MERGE $(basename "$(dirname "$f")"): index.md says a branch or pull request waits for a merge or review; remove that"
 done
 
 # A starter skill whose full set is installed as its own plugin loads twice: remove the starter copy.
