@@ -30,6 +30,8 @@ git clone https://github.com/vincevangrootel/devhome-repo.git "${TMPDIR:-/tmp}/d
 
 `KIT` below is that folder. If there is a clone already, there or anywhere else, check that `git -C <folder> remote get-url origin` prints this repo's URL (if not, stop and ask), and run `git -C <folder> pull`. **If the pull brought anything in, open this whole file again from the top**: what you read before is out of date.
 
+Scratch files you make (patches, diff output, notes) go in `${TMPDIR:-/tmp}/devhome-scratch`, never loose in `/tmp`, in the home folder or in a repo. Cleaning up covers that folder along with `KIT`.
+
 Read `KIT/template/docs/how-it-works.md` before you start.
 
 ## Step 1. Look around
@@ -147,3 +149,4 @@ For a home repo that was made with this kit. It is the user's own now: their cha
 3. Show the user what is new and what it does for them, in a few lines, and which of their own changes it touches. **Stop until they say yes.**
 4. On a branch in the home repo (`docs/git-workflow.md`): bring the changes in with the placeholders filled, keep what the user changed, keep a file the kit dropped unless the user says to delete it, run the three self-tests, and set the new kit version and commit in `wiki/<HOME_NAME>/decisions.md`.
 5. After they merge it: `claude plugin marketplace update devhome && claude plugin update devhome@devhome`. If the block in `plugins/devhome/skills/setup-repo/templates/agents-block.md` changed, offer the same change for each repo's `AGENTS.md`, on a branch per repo.
+6. At the end, ask once whether to delete `KIT` and `${TMPDIR:-/tmp}/devhome-scratch`.
