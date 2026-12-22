@@ -34,7 +34,7 @@ has '== 2 new, 0 changed, 0 removed'; has '^new      a'
 [ "$(snap)" = "$before" ] || fail "review run wrote into the home repo"
 
 sh "$h/scripts/update-skills.sh" --apply "$stage" > /dev/null
-[ -f "$h/plugins/devhome/skills/a/SKILL.md" ] && [ -f "$h/plugins/devhome/skills/b/SKILL.md" ] || fail "apply did not land a and b"
+if [ ! -f "$h/plugins/devhome/skills/a/SKILL.md" ] || [ ! -f "$h/plugins/devhome/skills/b/SKILL.md" ]; then fail "apply did not land a and b"; fi
 [ ! -e "$h/plugins/devhome/skills/x" ] || fail "apply fetched x, which is not bundled"
 [ -f "$h/plugins/devhome/skills/mine/SKILL.md" ] || fail "apply removed an own skill"
 [ -L "$h/.claude/skills/a" ] || fail "apply did not link a"
@@ -48,7 +48,7 @@ before=$(snap); review
 has '^changed  a'; has '^removed  b'; has '== 0 new, 1 changed, 1 removed'; has '^a/run.sh (1 lines)'
 [ "$(snap)" = "$before" ] || fail "second review run wrote into the home repo"
 sh "$h/scripts/update-skills.sh" --apply "$stage" > /dev/null
-[ ! -e "$h/plugins/devhome/skills/b" ] && [ ! -e "$h/.claude/skills/b" ] || fail "removed skill b or its link is still there"
+if [ -e "$h/plugins/devhome/skills/b" ] || [ -e "$h/.claude/skills/b" ]; then fail "removed skill b or its link is still there"; fi
 grep -q 'changed' "$h/plugins/devhome/skills/a/SKILL.md" || fail "a not updated"
 [ ! -e "$h/plugins/devhome/skills/c" ] || fail "apply fetched c, which is not bundled"
 jq -e '.sets[0].skills == ["a"]' "$h/plugins/devhome/skills.sources.json" >/dev/null || fail "removed skill b still listed"

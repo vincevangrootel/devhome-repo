@@ -76,7 +76,7 @@ Live | building | parked | archived, as of YYYY-MM-DD.
 
 ## Where we left off
 
-Three to five lines, dated: the last thing done, the next step.
+Three to five lines, dated: the last thing done, the next step. Not that a branch or pull request waits for a review or a merge.
 
 ## Open
 
