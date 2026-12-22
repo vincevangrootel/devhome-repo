@@ -66,7 +66,7 @@ This is a general version of one person's own setup, in daily use with Claude Co
 
 **How do I use it on a second computer?** Put the home repo on GitHub (setup offers this), then on the other computer open your agent in an empty folder and paste: `Clone <your home repo URL>, read its AGENTS.md, clone the repos it lists to the paths it gives, then install its plugin with claude plugin marketplace add <that folder> and claude plugin install devhome@devhome --scope user.` If the folders differ on that computer, the agent updates the paths in `AGENTS.md` on a branch. Memory stays on each computer; everything else comes from git.
 
-**How do I update later?** Your home repo is yours, so nothing updates by itself. Paste: `Read https://github.com/vincevangrootel/devhome-repo and update my home repo by following "Update" in its SETUP.md.`
+**How do I update later?** Your home repo is yours, so nothing updates by itself. Paste: `Clone https://github.com/vincevangrootel/devhome-repo to ${TMPDIR:-/tmp}/devhome-repo and update my home repo by following "Update" in its SETUP.md.`
 
 **How do I remove it?** `claude plugin uninstall devhome@devhome`, then `claude plugin marketplace remove devhome`, and delete the folder. Your other repos keep working without it.
 

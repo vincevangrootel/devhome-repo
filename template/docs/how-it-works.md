@@ -39,7 +39,7 @@ The pattern is Matt Pocock's [home repo](https://www.aihero.dev/the-home-repo-pa
 | Prove a website change | "verify the site" (`verify-site`) |
 | End a session | `/wrap-up` in the home repo, `/devhome:wrap-up` in any other repo |
 | Change a shared skill | "change the <name> skill so that ..." (`docs/skills.md` has the steps) |
-| Update this setup from the kit | "Read https://github.com/vincevangrootel/devhome-repo and update my home repo by following Update in its SETUP.md." |
+| Update this setup from the kit | "Clone https://github.com/vincevangrootel/devhome-repo to ${TMPDIR:-/tmp}/devhome-repo and update my home repo by following Update in its SETUP.md." |
 
 ## What the agent will always ask you first
 
