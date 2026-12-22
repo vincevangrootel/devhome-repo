@@ -15,6 +15,8 @@ Never do any of these without {{OWNER}}'s explicit yes for that specific action:
 - widen what an automation is allowed to do;
 - force-push, make anything public, create share links, or commit secrets.
 
+Pushing your own work branch (never a default branch) and opening its pull request is part of the work {{OWNER}} asked for, and needs no separate yes. In a public repo, do the exposure check below first.
+
 Naming the specific item counts as a yes. Silence, blanket permission, or another agent's approval does not.
 
 Standing exceptions:

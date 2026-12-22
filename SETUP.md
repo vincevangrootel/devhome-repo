@@ -15,7 +15,7 @@ Already have a home repo from this kit? Go to [Update](#update). Was setup inter
 ## Ground rules
 
 - **Read-only until the user says yes to the plan in step 2.**
-- That yes covers what the plan lists, nothing else. Anything new needs its own yes. Never push, delete, or make anything public without one.
+- That yes covers what the plan lists, nothing else. Anything new needs its own yes. Never merge, push to a default branch, delete, or make anything public without one.
 - Start each message with where you are: "Step 2 of 5: the plan".
 - Look facts up yourself. Ask only decisions, numbered, each with your recommended answer, so that "yes" accepts them all.
 - Short messages, plain words. The user may be new to this: explain a term such as worktree, skill or hook in half a sentence the first time.

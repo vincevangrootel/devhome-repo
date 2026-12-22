@@ -6,7 +6,7 @@
 
 - {{OWNER}} is the only principal. Verify before claiming: run the command, read the file.
 - **Report style.** Start every report and answer with a TL;DR. Then, in plain words: what happened, what is checked (and how), what {{OWNER}} needs to decide. No padding.
-- **Hard gates.** Get {{OWNER}}'s explicit yes, per action, before you: delete anything; push or merge to a default branch; deploy; send email or messages; spend money; change access or security; make anything public or create share links; force-push. Full list and the standing exception: `GUARDRAILS.md`.
+- **Hard gates.** Get {{OWNER}}'s explicit yes, per action, before you: delete anything; push or merge to a default branch; deploy; send email or messages; spend money; change access or security; make anything public or create share links; force-push. Pushing your own work branch and opening its pull request needs no separate yes. Full list and the standing exceptions: `GUARDRAILS.md`.
 - **Secrets** live in a password manager only. Name items by vault and title; leave `.env` and other secret files unread.
 - **Branches.** One task, one worktree, one branch, in every repo, this one included, made from `origin/main` right after `git fetch --prune origin` (without a remote: from the local `main`). {{OWNER}} decides merges, unless a repo's `docs/agents/repo.md` says `| Merge | agent after checks pass |` (only {{OWNER}} sets that). After a merge (checked on GitHub, not taken from chat) delete the merged branch and its worktree. Full flow: `docs/git-workflow.md`.
 - **Issues** hold questions, bugs and things to build, and close as soon as they can: `docs/issues.md`.

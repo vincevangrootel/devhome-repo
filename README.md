@@ -22,7 +22,7 @@ What happens next:
 4. **It sets up your first repo**, and puts the home repo on GitHub as a private repo, if you want.
 5. **It shows you how to use it**, with a first task to try.
 
-It never pushes, deletes or makes anything public without asking.
+It never merges, deletes, pushes to your main branch or makes anything public without asking. Its work goes on its own branch, with a pull request for you to merge.
 
 **You need** macOS or Linux (on Windows: WSL), `git` and `jq`. For issues and pull requests: the [`gh`](https://cli.github.com) command, signed in. For checking websites: Node 18+. Your agent checks this first and helps with what is missing.
 
