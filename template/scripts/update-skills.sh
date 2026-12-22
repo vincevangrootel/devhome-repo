@@ -20,7 +20,7 @@ command -v jq >/dev/null || die "needs jq"
 
 if [ "${1:-}" = --apply ]; then
   stage=${2:-}
-  [ -n "$stage" ] && [ -f "$stage/sources.json" ] && [ -d "$stage/skills" ] || die "usage: --apply <stage folder from a review run>"
+  if [ -z "$stage" ] || [ ! -f "$stage/sources.json" ] || [ ! -d "$stage/skills" ]; then die "usage: --apply <stage folder from a review run>"; fi
   # Drop every skill the old record owned, then copy in the reviewed set.
   for s in $(jq -r '.sets[].skills[]?' "$src"); do rm -rf "${dest:?}/$s"; done
   cp -R "$stage/skills/." "$dest/"
