@@ -138,6 +138,20 @@ for c in 'git checkout main' 'git checkout -b docs' 'git checkout -b docs origin
   incwd "$c" || fail "guard blocked: $c"
 done
 rm -r "$d"
+# A commit where git has no name would carry the computer's account name (seen in a live test).
+d=$(mktemp -d); git init -q "$d"
+noname() { jq -n --arg c "$1" --arg d "$d" '{cwd:$d,tool_input:{command:$c}}' | GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 sh "$hook" 2>/dev/null; }
+for c in 'git commit -m x' 'git add a && git commit -m x' 'git -c user.name=S commit -m x' 'git merge main' 'git revert HEAD' \
+         'git cherry-pick abc' 'git rebase main'; do
+  noname "$c"; [ $? -eq 2 ] || fail "guard let through a commit without a name: $c"
+done
+for c in 'git -c user.name=S -c user.email=s@x commit -m x' 'git merge --ff-only origin/main' 'git merge-base a b' 'git merge --abort' \
+         'git status' 'git log -1' 'GIT_GUARD_APPROVED=1 git commit -m x'; do
+  noname "$c" || fail "guard blocked: $c"
+done
+git -C "$d" config user.name S; git -C "$d" config user.email s@x
+noname 'git commit -m x' || fail "guard blocked a commit in a repo with a name"
+rm -rf "$d"
 # The message says that the first request is not the yes: an agent once approved itself.
 printf '{"tool_input":{"command":"git stash clear"}}' | sh "$hook" 2>&1 | grep -q 'is not the yes' || fail "the block message does not ask for a new yes"
 echo "guard self-test: ok"

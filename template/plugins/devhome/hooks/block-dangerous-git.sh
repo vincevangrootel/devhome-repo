@@ -88,4 +88,20 @@ FOLDER=$(folders | head -1)
 
 # `git rm -f` deletes files with their unsaved edits. With --cached it leaves the files alone.
 if printf '%s\n' "$RAW" | grep -oE "${GIT}rm +[^;&|]*" | grep -v -e '--cached' | grep -qE ' (-[a-zA-Z]*f|--fo)'; then blocked 'rm -f'; fi
+
+# Without user.name or user.email, git signs a commit with the computer's account name, and a push makes that public.
+# Only checked when the agent says which folder it is in (cwd). It needs no yes: passing the name fixes it.
+# shortcut: the name is looked up in the session's folder, not in the one `cd` or `git -C` names; there, pass it with -c.
+if [ -n "$CWD" ]; then
+  MISSING=$(printf '%s\n' "$RAW" | grep -oE "${GIT}(commit|merge|revert|cherry-pick|rebase)( [^;&|]*|$|[;&|)\`])" | grep -vE ' --(ff-only|abort|quit)( |$)' | while IFS= read -r c; do
+    for k in name email; do
+      case "$c" in (*"user.$k="*) continue ;; esac
+      [ -n "$(git -C "$CWD" config "user.$k" 2>/dev/null)" ] || echo "user.$k"
+    done
+  done | head -1)
+  if [ -n "$MISSING" ]; then
+    echo "BLOCKED: git has no $MISSING here, so '$COMMAND' would sign the work with this computer's account name. Use the Commit as line in the home repo's AGENTS.md: git -c user.name=\"...\" -c user.email=\"...\" commit ... If there is none, ask the user which name and email to use. Nothing was run." >&2
+    exit 2
+  fi
+fi
 exit 0
